@@ -11,7 +11,7 @@ layout: default
 
 <article class="page prose">
   <header class="page-header">
-    <p class="post-kicker"><a href="{{ '/research/' | relative_url }}">Bala Research</a></p>
+    <p class="post-kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
     <h1>{{ topic_data.title }}</h1>
     <p>{{ topic_data.description }}</p>
   </header>
@@ -24,6 +24,6 @@ layout: default
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty-state">Nothing has been published on this topic yet. You can browse the <a href="{{ '/research/' | relative_url }}">other topics</a> or <a href="{{ '/research/feed.xml' | relative_url }}">subscribe via RSS</a> to read new posts as they appear.</p>
+  <p class="empty-state">Nothing has been published on this topic yet. You can browse the <a href="{{ '/writing/' | relative_url }}">other topics</a> or <a href="{{ '/feed.xml' | relative_url }}">subscribe via RSS</a> to read new posts as they appear.</p>
   {% endif %}
 </article>

@@ -1,18 +1,26 @@
-# Robert Bala — personal site (Jekyll)
+# Bala Research (Jekyll)
 
-Private draft of [Robert Bala](https://github.com/BalaRobert)'s English website and **Bala Research** blog. Built with minimal Jekyll (no JavaScript, no third-party fonts or analytics).
+Site for **[Bala Research](https://balaresearch.com)** — essays, notes and annual letters by Robert Bala. Minimal Jekyll: no JavaScript, no third-party fonts or analytics.
+
+## Site structure
+
+| Path | Purpose |
+|------|---------|
+| `/` | Home |
+| `/writing/` | Writing archive (topics and formats) |
+| `/topics/<slug>/` | Topic listings (`_data/topics.yml`) |
+| `/writing/:year/:title/` | Posts (`_posts/`) |
+| `/projects/`, `/about/` | Static pages |
+| `/feed.xml` | RSS (jekyll-feed) |
+| `/sitemap.xml` | Sitemap (jekyll-sitemap) |
+
+Canonical site URL: `url: https://balaresearch.com` in `_config.yml` only (`baseurl` is empty). Use relative links in content.
 
 ## Local preview on a Mac
 
-1. **Install Ruby** (if needed) with Homebrew:
+1. **Install Ruby** with Homebrew if needed: `brew install ruby` (use the Homebrew Ruby for `gem` / `bundle`).
 
-   ```bash
-   brew install ruby
-   ```
-
-   Follow the shell instructions Homebrew prints so `gem` and `bundle` use the Homebrew Ruby, not the system one.
-
-2. **Clone and check out this branch** (replace the branch name with the one from your pull request):
+2. **Clone and check out your branch:**
 
    ```bash
    git clone https://github.com/BalaRobert/website.git
@@ -21,56 +29,42 @@ Private draft of [Robert Bala](https://github.com/BalaRobert)'s English website 
    git checkout cursor/bala-personal-site-3192
    ```
 
-3. **Install gems and serve** (includes draft/sample posts):
+3. **Install and serve** (includes draft/sample posts):
 
    ```bash
    bundle install
    bundle exec jekyll serve --unpublished
    ```
 
-4. Open [http://localhost:4000](http://localhost:4000).
+4. Open [http://127.0.0.1:4000](http://127.0.0.1:4000) (Jekyll’s default). Built HTML in CI uses `https://balaresearch.com` from `_config.yml`; only the local server address differs while previewing.
 
-The sample post uses `published: false`. **`--unpublished` is for local review and CI only.** A normal production build omits it:
+Production-style build (omits `published: false` posts):
 
 ```bash
 JEKYLL_ENV=production bundle exec jekyll build
 ```
 
-If this repository were ever made public, `published: false` would **not** hide that file from anyone with read access to the repo—only from the built site.
+### Security note
 
-## Site URL later
-
-The canonical site URL is set in **one place**: `url` in `_config.yml` (currently `http://localhost:4000`). `baseurl` is empty. Use relative links in content; update `url` when you choose a domain. Do not add a `CNAME` or domain name to the repo until you intend to deploy.
+The sample post is `published: false`, which keeps it out of the **built** site. **`published: false` does not hide the file in Git.** If this repository is ever made **public**, anyone can read the unpublished post and full git history. Keep the repo private until you intentionally publish that content or remove it from the tree.
 
 ## Adding a post
 
-1. Create a file in `_posts/` named `YYYY-MM-DD-your-slug.md`.
-2. Front matter (required fields):
+1. Add `_posts/YYYY-MM-DD-your-slug.md` with front matter (`title`, `date`, `topic`, `format`, `summary`, `tags`, `published`, optional `hypothetical` / `draft` / `sample`).
+2. `topic` must match a slug in `_data/topics.yml`.
+3. Preview drafts: `bundle exec jekyll serve --unpublished`.
 
-   ```yaml
-   ---
-   title: "Your title"
-   date: YYYY-MM-DD
-   updated:          # optional; omit or leave blank if never updated
-   topic: data-and-automation   # or systems-and-architecture, organization, ideas
-   format: Essay                 # or Note, or Annual letter
-   summary: "One-line summary for cards and metadata."
-   tags: [optional-tag]          # products/projects as tags, not navigation
-   hypothetical: false           # set true for personal explorations (shows notice once)
-   published: true
-   ---
-   ```
+## Launch (GitHub Pages)
 
-3. Set `topic` to a slug from `_data/topics.yml`. Do not duplicate draft or hypothetical notices in the body if you use `draft`/`sample` or `hypothetical` in front matter—the post layout renders them once.
+Do **not** enable anything until you are ready to go live. Typical sequence:
 
-4. Preview with `bundle exec jekyll serve --unpublished` if `published: false`.
-
-## Layout overview
-
-- Home (`/`), Bala Research hub (`/research/`), topic listings under `/research/<topic>/`, posts at `/research/:year/:title/`
-- RSS: `/research/feed.xml` (via jekyll-feed)
-- Sitemap: `/sitemap.xml` (jekyll-sitemap); `robots.txt` points to it at build time
+1. **Merge** this site to `main` (when you choose to merge the PR).
+2. **GitHub** → repository **Settings** → **Pages**: set **Source** to **GitHub Actions** (not “Deploy from a branch”).
+3. **Custom domain**: enter `balaresearch.com`, complete GitHub’s **domain verification** and enable **Enforce HTTPS** when offered. Configure DNS at your registrar (A/AAAA for apex and/or CNAME for `www` per GitHub’s current docs). **No `CNAME` file** in this repo — the domain is set in GitHub only.
+4. **Repository variable**: Settings → Secrets and variables → Actions → Variables → add `PAGES_ENABLED` = `true` on `main` only when you intend to deploy.
+5. **Run deploy**: Actions → **Deploy to GitHub Pages** → **Run workflow** (manual `workflow_dispatch` on `main`). The workflow is gated on `refs/heads/main` and `PAGES_ENABLED == 'true'`; it does not run on PRs or pushes by itself.
+6. Confirm the live site serves HTTPS at `https://balaresearch.com`.
 
 ## CI
 
-GitHub Actions builds with `--unpublished`, checks internal links, and verifies that a production build completes without the unpublished sample post.
+On pull requests and pushes to `main`: production-env preview build with `--unpublished`, production build, html-proofer, verification that `published: false` posts are omitted, and checks that output contains no `/research/` or `localhost` and uses `https://balaresearch.com` in HTML/XML/text artifacts.

@@ -1,11 +1,10 @@
 ---
 layout: default
-title: Bala Research
-permalink: /research/
+title: Writing
+permalink: /writing/
 ---
-<div class="research-hero prose">
-  <h1>Bala Research</h1>
-  <p class="tagline">Ideas, architecture and notes on building useful software.</p>
+<div class="writing-archive prose">
+  <h1>Writing</h1>
 </div>
 
 <section class="section">
@@ -27,14 +26,14 @@ permalink: /research/
   {% else %}
   <p class="empty-state">There are no posts here yet.</p>
   {% endif %}
-  <p class="rss-link"><a href="{{ '/research/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
+  <p class="rss-link"><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
 </section>
 
 <section class="section prose">
   <h2>Topics</h2>
   {% for topic in site.data.topics %}
   <div class="topic-block">
-    <h3 class="topic-title"><a href="{{ '/research/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
+    <h3 class="topic-title"><a href="{{ '/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
     <p>{{ topic.description }}</p>
   </div>
   {% endfor %}

@@ -504,6 +504,16 @@ a:focus-visible {
   margin-bottom: var(--space-sm);
 }
 
+.home-intro .tagline {
+  font-size: 1.25rem;
+  color: var(--muted);
+  margin: 0 0 var(--space-md);
+}
+
+.writing-archive h1 {
+  margin-bottom: var(--space-md);
+}
+
 pre,
 code {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;

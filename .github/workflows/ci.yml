@@ -21,6 +21,11 @@ jobs:
 
       - name: Build site (preview, includes unpublished)
         run: bundle exec jekyll build --unpublished
+        env:
+          JEKYLL_ENV: production
+
+      - name: Verify preview build URLs
+        run: bundle exec ruby scripts/verify_build_output.rb _site
 
       - name: Check internal links
         run: |
@@ -36,6 +41,9 @@ jobs:
 
       - name: Verify unpublished posts omitted from production
         run: bundle exec ruby scripts/verify_unpublished_not_in_production.rb
+
+      - name: Verify production build URLs
+        run: bundle exec ruby scripts/verify_build_output.rb _site_production
 
       - name: Production internal links
         run: |
