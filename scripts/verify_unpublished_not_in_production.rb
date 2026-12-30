@@ -12,18 +12,24 @@ end
 config = Jekyll.configuration(
   "source" => Dir.pwd,
   "destination" => dest,
-  "url" => "http://localhost:4000",
-  "baseurl" => ""
+  "unpublished" => true,
+  "future" => true
 )
 config["environment"] = "production"
 
 site = Jekyll::Site.new(config)
 site.read
 
-failures = []
-site.posts.docs.each do |doc|
-  next unless doc.data["published"] == false
+unpublished = site.posts.docs.select { |doc| doc.data["published"] == false }
+checked = unpublished.size
 
+if checked.zero?
+  puts "Checked 0 unpublished posts (none in _posts/ with published: false)."
+  exit 0
+end
+
+failures = []
+unpublished.each do |doc|
   output = doc.destination(site.dest)
   next unless File.exist?(output)
 
@@ -31,9 +37,9 @@ site.posts.docs.each do |doc|
 end
 
 if failures.any?
-  warn "Unpublished posts found in production build:"
+  warn "Checked #{checked} unpublished post(s); #{failures.size} present in production output:"
   failures.each { |line| warn "  #{line}" }
   exit 1
 end
 
-puts "All posts with published: false are omitted from the production build."
+puts "Checked #{checked} unpublished post(s); all are omitted from the production build."
