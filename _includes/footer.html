@@ -1,18 +1,30 @@
 <footer class="site-footer">
-  <div class="wrap">
-    <p class="footer-tagline">Robert Bala writes about software, systems and useful ideas on Bala Research. Views expressed here are personal.</p>
-    <nav class="footer-nav" aria-label="Footer">
-      <ul>
-        <li><a href="{{ '/writing/' | relative_url }}">Writing</a></li>
-        <li><a href="{{ '/projects/' | relative_url }}">Projects</a></li>
-        <li><a href="{{ '/about/' | relative_url }}">About</a></li>
-        <li><a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
-        <li><a href="https://x.com/BalaRobert">X</a></li>
-        <li><a href="https://github.com/BalaRobert">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/rbala">LinkedIn</a></li>
-        {% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<li>Email: <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></li>{% endif %}
-      </ul>
-    </nav>
-    <p class="footer-copy">© 2026 Robert Bala</p>
+  <div class="footer-inner">
+    {% unless page.layout == 'post' %}
+    <div class="footer-top">
+      <div>
+        <p class="kicker">Get in touch</p>
+        <h2>What do you think?</h2>
+        <p class="footer-text">If your experience points in a different direction, I'd like to hear about it.</p>
+      </div>
+      {% include social-nav.html %}
+    </div>
+    {% else %}
+    <div class="footer-top footer-top--compact">
+      {% include social-nav.html compact=true %}
+    </div>
+    {% endunless %}
+    <div class="footer-bottom">
+      <a class="footer-brand" href="{{ '/' | relative_url }}" aria-label="Bala Research">
+        <img src="{{ '/assets/images/logo-header.svg' | relative_url }}" width="26" height="32" alt="">
+        <span>Bala Research</span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="{{ '/writing/' | relative_url }}">Writing</a>
+        <a href="{{ '/projects/' | relative_url }}">Projects</a>
+        <a href="{{ '/about/' | relative_url }}">About</a>
+      </nav>
+      <p>© {{ 'now' | date: '%Y' }} Robert Bala</p>
+    </div>
   </div>
 </footer>

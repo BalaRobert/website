@@ -1,44 +1,39 @@
 # Bala Research (Jekyll)
 
-Site for **[Bala Research](https://balaresearch.com)** — essays, notes and annual letters by Robert Bala. Minimal Jekyll: no JavaScript, no third-party fonts or analytics.
+Site for **[Bala Research](https://balaresearch.com)** — essays, notes and annual letters by Robert Bala. Static Jekyll: no JavaScript, self-hosted fonts, no third-party requests in the page.
+
+This repository is **public**.
 
 ## Site structure
 
 | Path | Purpose |
 |------|---------|
-| `/` | Home |
+| `/` | Home (featured essay, projects, editorial rows) |
 | `/writing/` | Writing archive (topics and formats) |
 | `/topics/<slug>/` | Topic listings (`_data/topics.yml`) |
 | `/writing/:year/:title/` | Posts (`_posts/`) |
 | `/projects/`, `/about/` | Static pages |
 | `/feed.xml` | RSS (jekyll-feed) |
-| `/sitemap.xml` | Sitemap (jekyll-sitemap) |
+| `/sitemap.xml` | Sitemap (jekyll-sitemap; empty topics omitted) |
 
-Canonical site URL: `url: https://balaresearch.com` in `_config.yml` only (`baseurl` is empty). Use relative links in content.
+Canonical site URL: `url: https://balaresearch.com` in `_config.yml` only (`baseurl` is empty). Use relative links in Markdown content.
 
-## Local preview on a Mac
+## Brand guidelines (brief)
 
-1. **Install Ruby** with Homebrew if needed: `brew install ruby` (use the Homebrew Ruby for `gem` / `bundle`).
+- **Palette** (CSS custom properties in `assets/css/style.css`): deep green `#12332b`, link green `#1f6b52`, amber accent `#e9a23b`, warm paper `#f6f1e7`, ink `#1b2421`.
+- **Logo**: block “B” mark (`assets/images/logo-header.svg`) beside the wordmark in the header and footer. Author monogram **RB** in circular badges is Robert Bala’s initials; the mark represents Bala Research.
+- **Typography**: Newsreader (headings, display) and Inter (UI and body), self-hosted WOFF2 under `assets/fonts/` with licenses in `assets/licenses/`.
+- **Imagery**: original editorial illustrations under `assets/images/`; topic defaults under `assets/images/topics/`. Social sharing uses 1200×630 JPEG (`og.jpg` site-wide; per-topic `*-og.jpg` where provided).
+- **Accessibility**: maintain WCAG AA contrast; decorative images use `alt=""`; navigation targets at least ~40px tap height.
 
-2. **Clone and check out your branch:**
+## Local preview
 
-   ```bash
-   git clone https://github.com/BalaRobert/website.git
-   cd website
-   git fetch origin
-   git checkout cursor/bala-personal-site-3192
-   ```
+```bash
+bundle install
+bundle exec jekyll serve
+```
 
-3. **Install and serve:**
-
-   ```bash
-   bundle install
-   bundle exec jekyll serve
-   ```
-
-   Use `bundle exec jekyll serve --unpublished` when previewing posts still marked `published: false`.
-
-4. Open [http://127.0.0.1:4000](http://127.0.0.1:4000) (Jekyll’s default). Built HTML in CI uses `https://balaresearch.com` from `_config.yml`; only the local server address differs while previewing.
+Preview drafts: `bundle exec jekyll serve --unpublished`.
 
 Production-style build (omits `published: false` posts):
 
@@ -46,49 +41,51 @@ Production-style build (omits `published: false` posts):
 JEKYLL_ENV=production bundle exec jekyll build
 ```
 
-### Security note
-
-**`published: false` does not hide a post in Git.** If this repository is ever made **public**, anyone can read files for unpublished posts and the full git history, even when those posts are omitted from the built site.
+CI runs the same checks as below on pull requests and `main`.
 
 ## Adding a post
 
-1. Add `_posts/YYYY-MM-DD-your-slug.md` with front matter (`title`, `date`, `topic`, `format`, `summary`, `tags`, `published`, optional `hypothetical` / `draft` / `sample`).
-2. `topic` must match a slug in `_data/topics.yml`.
-3. Preview drafts: `bundle exec jekyll serve --unpublished`.
+1. Add `_posts/YYYY-MM-DD-your-slug.md` with front matter:
+   - **Required:** `title`, `date`, `topic` (slug in `_data/topics.yml`), `format`, `summary`, `tags`, `published`
+   - **Optional:** `description` (meta; defaults to `summary`), `kicker` (home hero label), `hero` (home hero image basename under `assets/images/`, without extension), `cover` (article page cover; defaults to `article-cover`), `cover_alt`, `card` or `card_image` (list/card thumbnail), `og_image` (1200×630 JPEG basename, without `.jpg`; defaults to `topics/<topic>-og` or site `og`), `pull_quote` (home pull quote), `essay_sections` (home rows when few posts exist: `id`, `title`, `summary`, `image`), `hypothetical`, `draft`, `sample`, `updated`
+   - **Image fallbacks:** unknown `topic` slugs use site `hero` / `og` for hero and social images, and `topics/<known-topic>` card art when topic assets exist in `_data/topics.yml`.
+2. Preview with `bundle exec jekyll serve --unpublished` before setting `published: true`.
 
-## Before publishing a post
+### Before publishing
 
-Keep every post at `published: false` until Robert has approved it.
+Keep posts at `published: false` until approved. Unpublished sources remain visible in this public repository and its history.
 
-- [ ] Robert has read and approved the final text.
-- [ ] Recheck facts that change over time, including WebHarvest release and development status against [webharvest.org](https://webharvest.org) and the [WebHarvest repository](https://github.com/web-harvest/web-harvest), and check external links.
-- [ ] Check privacy: no village name, family names, financial details, employer name or confidential information.
-- [ ] On the day of publication, set `date` in the front matter to the actual publication date. If the filename has a different date, update the filename as well before the first publication.
-- [ ] Remove `draft` and `sample` (or set both to `false`). Keep `hypothetical: true` if the post discusses unofficial future ideas.
-- [ ] Preview with `bundle exec jekyll serve --unpublished`.
-- [ ] Only then set `published: true`, after Robert's approval.
+- Robert has approved the final text
+- Facts and external links rechecked
+- Privacy review (no confidential or identifying detail you intend to withhold)
+- `date` matches publication day; filename date aligned if needed
+- Remove `draft` / `sample` when going live; keep `hypothetical: true` for unofficial explorations
 
-## Launch (GitHub Pages)
+## Contact email
 
-Do **not** enable anything until you are ready to go live. Complete the checklist in **Before publishing a post** for every post included in the launch. Posts that are not ready must remain `published: false`; remember that making the repository public also exposes unpublished posts and Git history.
+Set `contact_email` in `_config.yml` to show a mailto link in the footer, About page, and post discussion block. Leave it empty to hide email everywhere.
 
-Optional email: to show a public contact address on About, the home page, the footer and the reply section of posts, set `contact_email` in `_config.yml` to the verified address. While it is empty, no email link is rendered.
+## Publishing to production (`main`)
 
-Typical sequence:
+Deployment is **manual** only; do not expect automatic deploys on push.
 
-1. **Merge** this site to `main` (when you choose to merge the PR).
-2. **GitHub** → repository **Settings** → **Pages**: set **Source** to **GitHub Actions** (not “Deploy from a branch”).
-3. **Custom domain**: enter `balaresearch.com`, complete GitHub’s **domain verification** and enable **Enforce HTTPS** when offered. Configure DNS at your registrar (A/AAAA for apex and/or CNAME for `www` per GitHub’s current docs). **No `CNAME` file** in this repo — the domain is set in GitHub only.
-4. **Repository variable**: Settings → Secrets and variables → Actions → Variables → add `PAGES_ENABLED` = `true` on `main` only when you intend to deploy.
-5. **Run deploy**: Actions → **Deploy to GitHub Pages** → **Run workflow** (manual `workflow_dispatch` on `main`). The workflow is gated on `refs/heads/main` and `PAGES_ENABLED == 'true'`; it does not run on PRs or pushes by itself.
-6. Confirm the live site serves HTTPS at `https://balaresearch.com`.
+1. Merge to `main` when ready.
+2. GitHub → **Settings** → **Pages**: source **GitHub Actions** (not “Deploy from a branch”).
+3. Custom domain `balaresearch.com` in GitHub (no `CNAME` file in this repo). Configure DNS per GitHub’s instructions; enable **Enforce HTTPS** when offered.
+4. Repository variable: **Settings** → **Secrets and variables** → **Actions** → **Variables** → `PAGES_ENABLED` = `true` on `main` when you intend to deploy.
+5. **Actions** → **Deploy to GitHub Pages** → **Run workflow** (`workflow_dispatch` on `main` only).
+6. Confirm `https://balaresearch.com` serves the new build.
+
+The stylesheet URL is cache-busted via `css_version` in `_config.yml` when styles change.
 
 ## CI
 
-On pull requests and pushes to `main`: production-env preview build with `--unpublished`, production build, html-proofer, verification that `published: false` posts are omitted, and `verify_build_output.rb` on the built tree:
+On pull requests and pushes to `main`:
 
-- no top-level `research/` directory;
-- `canonical` and `og:url` in `<head>` on layout pages (skips root `google*.html` verification files);
-- every sitemap `<loc>`, feed `<link href>` (not post body/summary), and `Sitemap:` in `robots.txt` use exactly `https://balaresearch.com` (host match, not substring).
+- Preview build with `--unpublished`, production build, html-proofer (internal links, images, hashes)
+- `scripts/verify_unpublished_not_in_production.rb`
+- `scripts/verify_build_output.rb` (canonical/`og:url`, sitemap, feed, robots, no top-level `research/`)
 
-Post copy and verification HTML are not scanned for `localhost` or `/research/`.
+## Fonts
+
+Inter and Newsreader are redistributed under the SIL Open Font License 1.1. Full license texts: `assets/licenses/inter-OFL.txt`, `assets/licenses/newsreader-OFL.txt`.

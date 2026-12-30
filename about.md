@@ -1,7 +1,10 @@
 ---
 layout: page
 title: About
+description: Robert Bala writes about software architecture, data integration and useful ideas from Kraków and the Polish countryside.
 permalink: /about/
+page_class: about-page
+kicker: About the author
 ---
 
 I'm Robert Bala. I live between Kraków and the countryside in Poland, and I'm interested in how to build software, how to keep it useful and how to organize the work around it.
@@ -28,4 +31,6 @@ If you'd like to discuss something I've written, or tell me about a different ap
 - **GitHub:** [github.com/BalaRobert](https://github.com/BalaRobert)
 - **LinkedIn:** [linkedin.com/in/rbala](https://www.linkedin.com/in/rbala)
 
-{% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<p><strong>Email:</strong> <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></p>{% endif %}
+{% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}
+<p><strong>Email:</strong> <a class="contact-email" href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></p>
+{% endif %}

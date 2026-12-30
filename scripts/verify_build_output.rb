@@ -24,6 +24,14 @@ rescue URI::InvalidURIError
   false
 end
 
+def check_site_header(rel, html, errors)
+  return if rel.match?(%r{\Agoogle[^/]*\.html\z}i)
+
+  doc = Nokogiri::HTML(html)
+  count = doc.css("header.site-header").size
+  errors << "#{rel}: expected exactly 1 header.site-header, found #{count}" unless count == 1
+end
+
 def check_head_urls(rel, html, errors)
   return if rel.match?(%r{\Agoogle[^/]*\.html\z}i)
 
@@ -104,6 +112,7 @@ dirs.each do |dir|
     when ".html"
       html = File.read(path, encoding: "UTF-8")
       check_head_urls(rel, html, errors)
+      check_site_header(rel, html, errors)
     when ".xml"
       xml = File.read(path, encoding: "UTF-8")
       case File.basename(path)
@@ -124,4 +133,4 @@ if errors.any?
   exit 1
 end
 
-puts "Verified #{dirs.join(', ')}: site URLs, sitemap, feed links, and robots.txt use https://#{SITE_HOST}; no top-level research/ directory."
+puts "Verified #{dirs.join(', ')}: site URLs, single site header per page, sitemap, feed links, and robots.txt use https://#{SITE_HOST}; no top-level research/ directory."

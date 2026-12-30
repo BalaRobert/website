@@ -1,0 +1,4 @@
+{% assign thumb_base = include.post | post_image_base: 'card' %}
+<img src="{{ '/assets/images/' | append: thumb_base | append: '.webp' | relative_url }}"
+  srcset="{{ '/assets/images/' | append: thumb_base | append: '-640.webp' | relative_url }} 640w, {{ '/assets/images/' | append: thumb_base | append: '.webp' | relative_url }} 1152w"
+  sizes="(max-width: 700px) 25vw, 140px" width="1152" height="864" alt="" loading="lazy" decoding="async" class="archive-thumb">

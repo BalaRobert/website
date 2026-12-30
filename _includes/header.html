@@ -1,12 +1,11 @@
 <header class="site-header">
-  <div class="wrap">
-    <a class="site-name" href="{{ '/' | relative_url }}">Bala Research</a>
-    <nav class="site-nav" aria-label="Primary">
-      <ul>
-        <li><a href="{{ '/writing/' | relative_url }}"{% if page.url contains '/writing/' or page.url contains '/topics/' or page.layout == 'post' %} aria-current="page"{% endif %}>Writing</a></li>
-        <li><a href="{{ '/projects/' | relative_url }}"{% if page.url contains '/projects/' %} aria-current="page"{% endif %}>Projects</a></li>
-        <li><a href="{{ '/about/' | relative_url }}"{% if page.url contains '/about/' %} aria-current="page"{% endif %}>About</a></li>
-      </ul>
-    </nav>
-  </div>
+  <a class="brand" href="{{ '/' | relative_url }}" aria-label="Bala Research">
+    <img src="{{ '/assets/images/logo-header.svg' | relative_url }}" width="26" height="32" alt="">
+    <span>Bala Research</span>
+  </a>
+  <nav class="nav" aria-label="Primary">
+    <a href="{{ '/writing/' | relative_url }}"{% if page.url contains '/writing/' or page.url contains '/topics/' or page.layout == 'post' %} aria-current="page"{% endif %}>Writing</a>
+    <a href="{{ '/projects/' | relative_url }}"{% if page.url contains '/projects/' %} aria-current="page"{% endif %}>Projects</a>
+    <a href="{{ '/about/' | relative_url }}"{% if page.url contains '/about/' %} aria-current="page"{% endif %}>About</a>
+  </nav>
 </header>
