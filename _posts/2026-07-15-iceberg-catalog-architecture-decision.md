@@ -3,8 +3,8 @@ title: "Iceberg Won. Your Catalog Choice Is Now the Real Architecture Decision"
 date: 2026-07-15
 topic: systems-and-architecture
 format: Essay
-description: "Open table formats made multi-engine lakehouses possible. In manufacturing IT, the catalog — not the format — defines governance, hybrid SLA, and whether production planning can survive without a single cloud path."
-summary: "Open table formats made multi-engine lakehouses possible. In manufacturing IT, the catalog — not the format — defines governance, hybrid SLA, and whether production planning can survive without a single cloud path."
+description: "Open table formats made multi-engine lakehouses possible. In manufacturing IT, the catalog, not the format, defines governance, hybrid SLA, and whether production planning can survive without a single cloud path."
+summary: "Open table formats made multi-engine lakehouses possible. In manufacturing IT, the catalog, not the format, defines governance, hybrid SLA, and whether production planning can survive without a single cloud path."
 kicker: "Hybrid lakehouse series, part 1 of 3"
 hero: essays/iceberg-catalog-architecture-decision/hero
 cover: essays/iceberg-catalog-architecture-decision/cover
@@ -20,11 +20,11 @@ series:
   total: 3
 ---
 
-*As Chief IT Architect, I design enterprise data platforms where factory operations cannot wait for the cloud. This essay is the first in a short series on hybrid lakehouse decisions in manufacturing — not greenfield theory, but architecture under real constraints.*
+*As Chief IT Architect, I design enterprise data platforms where factory operations cannot wait for the cloud. This essay is the first in a short series on hybrid lakehouse decisions in manufacturing: architecture under real constraints.*
 
 ## The problem is not the table format
 
-In manufacturing enterprises, planning and production supervision depend on the same operational backbone as warehouse logistics and financial close: an ERP that records shop orders, inventory movements, and accounting entries in one transactional core. Shift planners ask whether a line will finish its order. Warehouse supervisors ask whether stock covers the next forty-eight hours. Finance asks whether ledger entries reconcile before period close. None of these questions tolerate a twenty-four-hour batch delay — and increasingly, none tolerate a multi-second round trip to a distant cloud region either.
+In manufacturing enterprises, planning and production supervision depend on the same operational backbone as warehouse logistics and financial close: an ERP that records shop orders, inventory movements, and accounting entries in one transactional core. Shift planners ask whether a line will finish its order. Warehouse supervisors ask whether stock covers the next forty-eight hours. Finance asks whether ledger entries reconcile before period close. None of these questions tolerate a twenty-four-hour batch delay, and increasingly, none tolerate a multi-second round trip to a distant cloud region either.
 
 At the same time, four structural pressures reshape what IT must deliver:
 
@@ -37,7 +37,7 @@ These forces do not argue against cloud analytics. They argue against *depending
 
 ## Production planning needs a local path
 
-When I map architecture for a production-heavy ERP landscape, the operational tier is non-negotiable. Change capture from the transactional database must feed a stream that lands in object storage close to the plant. SQL serving on-prem — through a federated query engine — gives planners and shift supervisors dashboards and ad-hoc queries within operational SLAs.
+When I map architecture for a production-heavy ERP landscape, the operational tier is non-negotiable. Change capture from the transactional database must feed a stream that lands in object storage close to the plant. SQL serving on-prem, through a federated query engine, gives planners and shift supervisors dashboards and ad-hoc queries within operational SLAs.
 
 Cloud analytics remains valuable for forecasting, multi-site consolidation, and machine-learning features. The design principle is **tiering**: latency-sensitive supervision stays local; scale-sensitive intelligence syncs selectively upward. The catalog is what makes both tiers governable under one policy model instead of two siloed stacks.
 
@@ -46,7 +46,7 @@ Cloud analytics remains valuable for forecasting, multi-site consolidation, and 
   <figcaption>Hybrid lakehouse: local path for production control, cloud path for scale <a class="essay-diagram-open" href="/assets/images/essays/iceberg-catalog-architecture-decision/diagram-2.png">Open full-size diagram</a></figcaption>
 </figure>
 
-## Why the catalog — not Iceberg — is the architecture decision
+## Why the catalog, not Iceberg, is the architecture decision
 
 Industry conversation in 2026 has largely settled the open table format question. Apache Iceberg interoperability across engines is real; vendor platforms increasingly expose REST catalog APIs. The decision that still defines enterprise outcomes is **who owns the catalog layer**: credential vending, attribute-based access control, audit attribution, and cross-engine consistency.
 
@@ -76,10 +76,10 @@ The matrix above is how I frame the conversation with CIO and plant leadership: 
 
 ## What this looks like in operation
 
-A healthy hybrid deployment exposes the catalog as an API — engines request scoped credentials rather than sharing long-lived secrets. Local queries against Iceberg-served DLV views should sit comfortably under half-second to low-second p95 for operational dashboards. Cloud tables may number in the hundreds for enterprise BI; that path can remain authoritative for finance consolidation while incubation proceeds on-stream.
+A healthy hybrid deployment exposes the catalog as an API: engines request scoped credentials rather than sharing long-lived secrets. Local queries against Iceberg-served DLV views should sit comfortably under half-second to low-second p95 for operational dashboards. Cloud tables may number in the hundreds for enterprise BI; that path can remain authoritative for finance consolidation while incubation proceeds on-stream.
 
 <figure class="essay-figure essay-terminal" markdown="1">
-<figcaption class="essay-terminal-title">platform@hybrid-lakehouse — catalog and latency check</figcaption>
+<figcaption class="essay-terminal-title">platform@hybrid-lakehouse: catalog and latency check</figcaption>
 {% raw %}
 ```text
 $ curl -s https://catalog.local/api/2.1/unity-catalog/tables/ops.production_orders
@@ -100,6 +100,6 @@ $ databricks tables list analytics.production --output json | jq 'length'
 
 ## Chief IT architecture is a continuity mandate
 
-My role is not to deliver a diagram that wins a workshop. It is to keep production planning, warehouse supervision, and financial reporting continuous while the organisation moves from batch-first ingestion toward event-driven serving — without a big-bang cutover that factory leadership would rightly reject.
+My role is to keep production planning, warehouse supervision, and financial reporting continuous while the organisation moves from batch-first ingestion toward event-driven serving, without a big-bang cutover that factory leadership would rightly reject.
 
-The next essays in this series cover what that move looks like in practice: first [brownfield reality](/writing/2026/brownfield-lakehouse-manufacturing/) — hundreds of tables still on nightly batch, Delta consumers in the cloud, PostgreSQL feeding legacy SSRS, CDC incubating in parallel — then [why silver is the hard part](/writing/2026/why-silver-is-hard/): MERGE cost, delay-after-T0 metrics, and treating Azure as a consumer of state rather than a second materialization factory.
+The next essays in this series cover what that move looks like in practice: first [brownfield reality](/writing/2026/brownfield-lakehouse-manufacturing/) (hundreds of tables still on nightly batch, Delta consumers in the cloud, PostgreSQL feeding legacy SSRS, CDC incubating in parallel), then [why silver is the hard part](/writing/2026/why-silver-is-hard/): MERGE cost, delay-after-T0 metrics, and treating Azure as a consumer of state rather than a second materialization factory.
