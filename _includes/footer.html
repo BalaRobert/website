@@ -10,6 +10,7 @@
         <li><a href="https://x.com/BalaRobert">X</a></li>
         <li><a href="https://github.com/BalaRobert">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/rbala">LinkedIn</a></li>
+        {% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<li>Email: <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></li>{% endif %}
       </ul>
     </nav>
     <p class="footer-copy">© 2026 Robert Bala</p>

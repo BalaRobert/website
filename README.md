@@ -54,9 +54,25 @@ The sample post is `published: false`, which keeps it out of the **built** site.
 2. `topic` must match a slug in `_data/topics.yml`.
 3. Preview drafts: `bundle exec jekyll serve --unpublished`.
 
+## Before publishing a post
+
+Keep every post at `published: false` until Robert has approved it.
+
+- [ ] Robert has read and approved the final text.
+- [ ] Recheck facts that change over time, including WebHarvest release and development status against [webharvest.org](https://webharvest.org) and the [WebHarvest repository](https://github.com/web-harvest/web-harvest), and check external links.
+- [ ] Check privacy: no village name, family names, financial details, employer name or confidential information.
+- [ ] On the day of publication, set `date` in the front matter to the actual publication date. If the filename has a different date, update the filename as well before the first publication.
+- [ ] Remove `draft` and `sample` (or set both to `false`). Keep `hypothetical: true` if the post discusses unofficial future ideas.
+- [ ] Preview with `bundle exec jekyll serve --unpublished`.
+- [ ] Only then set `published: true`, after Robert's approval.
+
 ## Launch (GitHub Pages)
 
-Do **not** enable anything until you are ready to go live. Typical sequence:
+Do **not** enable anything until you are ready to go live. Complete the checklist in **Before publishing a post** for every post included in the launch. Posts that are not ready must remain `published: false`; remember that making the repository public also exposes unpublished posts and Git history.
+
+Optional email: to show a public contact address on About, the home page, the footer and the reply section of posts, set `contact_email` in `_config.yml` to the verified address. While it is empty, no email link is rendered.
+
+Typical sequence:
 
 1. **Merge** this site to `main` (when you choose to merge the PR).
 2. **GitHub** → repository **Settings** → **Pages**: set **Source** to **GitHub Actions** (not “Deploy from a branch”).

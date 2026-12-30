@@ -7,6 +7,9 @@ baseurl: ""
 author:
   name: Robert Bala
 
+# Optional public contact email. Leave empty to hide it everywhere.
+contact_email: ""
+
 permalink: pretty
 
 markdown: kramdown

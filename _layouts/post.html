@@ -26,7 +26,7 @@ layout: default
 
   <aside class="author-box">
     <h2>About the author</h2>
-    <p>I'm Robert Bala. I live between Kraków and the countryside in Poland, where I build software and write about architecture, data and organizing work. <a href="{{ '/about/' | relative_url }}">More about me</a></p>
+    <p>I'm Robert Bala. I work on software architecture and data integration. I live between Kraków and the Polish countryside and write about building software and organizing work. <a href="{{ '/about/' | relative_url }}">More about me</a></p>
   </aside>
 
   {% assign related_candidates = site.posts | where_exp: "item", "item.url != page.url" | where: "topic", page.topic %}
@@ -44,6 +44,7 @@ layout: default
   <section class="reply-invitation">
     <h2>What do you think?</h2>
     <p>If this raised a question for you, or if your experience points in a different direction, I'd like to hear about it. Counterexamples are especially useful, because they help me see where an idea needs to change. You can reach me on <a href="https://www.linkedin.com/in/rbala">LinkedIn</a>, <a href="https://x.com/BalaRobert">X</a> or <a href="https://github.com/BalaRobert">GitHub</a>.</p>
+    {% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<p>You can also email me at <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a>.</p>{% endif %}
     <p><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> to follow new posts.</p>
   </section>
 </article>

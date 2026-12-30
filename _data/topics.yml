@@ -1,6 +1,6 @@
 - slug: data-and-automation
   title: Data & Automation
-  description: How we extract, combine and automate the handling of data. I write here about extraction pipelines, integrations, declarative workflows and documents, often using WebHarvest, FinanceFlow and Bill Capture as examples.
+  description: How we extract, combine and automate the handling of data. I write here about extraction pipelines, integrations, declarative workflows and documents, often using WebHarvest, Bill Capture and my own smaller projects as examples.
 
 - slug: systems-and-architecture
   title: Systems & Architecture

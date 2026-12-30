@@ -4,7 +4,7 @@ date: 2026-12-30
 updated:
 topic: data-and-automation
 format: Essay
-summary: "Language models make it easy to extract data from unfamiliar pages. For jobs that run again and again, I still want explicit rules that I can read, test and rerun, with AI helping to write and repair them."
+summary: "Language models make it easy to extract data from unfamiliar pages. For jobs that run again and again, I still want explicit rules that I can read, test and rerun."
 tags: [webharvest]
 hypothetical: true
 draft: true
@@ -20,9 +20,9 @@ Language models have made extracting information from an unfamiliar page much ea
 
 ## Describing what to extract
 
-My main point of reference is [WebHarvest](https://webharvest.org), an open-source Java framework for web scraping and data extraction. Vladimir Nikic started it in 2006. I have been its project admin and lead developer since 2012.
+My main point of reference is [WebHarvest](https://webharvest.org), an open-source Java framework for web scraping and data extraction. Vladimir Nikic started it in 2006. I first contributed to it in 2012 and now lead its renewed development.
 
-WebHarvest uses a declarative approach. In an XML configuration, you describe which pages to fetch, which parts to select and how to transform the selected content. The engine takes care of executing those steps.
+WebHarvest uses a declarative approach. In an XML configuration, you describe which pages to fetch, which parts to select and how to transform the selected content. The engine takes care of executing those steps. A configuration can fetch a page over HTTP, turn its HTML into XML, select elements with XPath and transform the result with XSLT. The same configuration can run from the command line, inside a Java application, or interactively in the Web IDE while you are working on it. The details are in the [WebHarvest architecture documentation](https://webharvest.org/documentation/architecture.html).
 
 The idea is not specific to WebHarvest. What matters is that another person can open the definition and understand what the pipeline is supposed to do.
 
@@ -35,7 +35,7 @@ The web itself changes, so downloading the same page twice may not return the sa
 - **Testing.** You can save representative pages and check that the pipeline extracts the expected fields from them, without relying on the live website.
 - **Clear failures.** If a required field is missing or has the wrong type, the pipeline can stop or mark the record as invalid. These checks have to be written explicitly; repeatability alone does not make the rules correct.
 
-These benefits matter more as a pipeline ages and passes to someone else to maintain.
+These benefits matter more as a pipeline ages and passes to someone else to maintain. WebHarvest itself went quiet for years before development picked up again. A configuration written down in a readable form gives the next person something concrete to start from.
 
 ## Where fixed rules struggle
 
@@ -47,7 +47,7 @@ This is where language models help. They can interpret varied layouts and unstru
 
 ## A hybrid approach
 
-My hypothesis is that, for recurring pipelines, the most useful design combines both, with deterministic steps defining what is trusted.
+When recurring extraction is combined with AI, I think a deterministic layer is useful for keeping the input and processing predictable. My working hypothesis is that a language model could also help maintain the extraction rules themselves.
 
 One possible flow, in pseudocode rather than WebHarvest syntax:
 
@@ -64,7 +64,7 @@ In the first step, the model could suggest rules for a new source. Later, when c
 
 The second step would run that definition against saved examples, including pages from before the change. If a repaired rule fixes today's page but breaks data that previously worked, the tests should reveal it.
 
-The third step is approval. A person could review every change, or a team could allow automatic approval for narrowly defined changes that pass a thorough test suite. Either way, the conditions for approval should be explicit. Each stored record should also identify which version of the rules produced it.
+The third step is approval. I would have a person review the proposed change together with the test results, as with any other change to the configuration. Passing tests help, but they don't prove that the extracted data are right. Each stored record should also identify which version of the rules produced it.
 
 Some tasks would still use a model during regular execution, particularly interpreting free text. I would keep those steps separate and label their output as model-derived. The deterministic parts of the pipeline could then check the format, reject values outside an allowed range and send uncertain records for review. A check like that cannot prove that an interpretation is right, but it limits how far an error can travel.
 
@@ -72,7 +72,7 @@ Some tasks would still use a model during regular execution, particularly interp
 
 The latest published release of WebHarvest is v2.2.0. Development of v2.3 is underway on [GitHub](https://github.com/web-harvest/web-harvest), moving the project to JDK 17+ and introducing a Plugin SPI, an interface for connecting extensions to the core engine.
 
-My personal hypothesis is that such plugins could make it easier to connect extraction with other tools. For example, one plugin might pass selected text to a language model, while another might send extracted records to a validation or storage system. The extraction engine would remain responsible for the overall workflow, and specialized capabilities could be added around it.
+The current WebHarvest code already includes optional integration modules for databases, FTP, mail, browser automation and archives. The work on the Plugin SPI aims to make the boundary between the core engine and these extensions clearer, so that a plugin can be built independently of the core. My personal hypothesis is that the same boundary could support a connection to a language model. For example, one plugin might pass selected text to a model, while the core engine would remain responsible for running the overall workflow.
 
 I would consider this idea supported if a small prototype showed that independent plugins can exchange clear inputs and outputs without making configurations harder to read, and if tests could verify the whole workflow with saved inputs. I would reconsider it if plugin boundaries added too much complexity, or if maintainers found it easier to connect these tools outside the engine.
 

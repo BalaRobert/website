@@ -6,11 +6,11 @@ permalink: /about/
 
 I'm Robert Bala. I live between Kraków and the countryside in Poland, and I'm interested in how to build software, how to keep it useful and how to organize the work around it.
 
-My professional background is in software architecture, development, consulting and data integration. Beyond my professional work, I build my own applications and contribute to open source. I value practical experience. When I consider an idea, I want to know whether it helps with a real task and whether the result will remain understandable to the people who maintain it.
+In my day job I work on software architecture and on connecting systems so that data can move between them. Before that, I worked as a developer and a consultant. Outside my job, I build my own applications and work on open-source software. I value practical experience. When I consider an idea, I want to know whether it helps with a real task and whether the result will remain understandable to the people who maintain it.
 
-Since 2012, I have been the project admin and lead developer of [WebHarvest](https://webharvest.org), an open-source Java framework for web scraping and data extraction. Vladimir Nikic started WebHarvest in 2006. A project with such a long history reminds me that software can outlive many of the assumptions under which it was first written.
+I first contributed to [WebHarvest](https://webharvest.org), an open-source Java framework for web scraping and data extraction, in 2012. I later became its project admin and lead developer, and I'm now leading its renewed development. Vladimir Nikic started WebHarvest in 2006. A project with such a long history reminds me that software can outlive many of the assumptions under which it was first written.
 
-I'm also building the other projects described [here](/projects/): the local-first app for Windy Farm, a family farm in Poland's Pogórze region; FinanceFlow, my finance software for Mac and iOS; and Bill Capture, an offline-first archive for receipts and bills on iOS. Moving between the city and the countryside gives me a mix of technical and everyday problems to think about.
+I'm also building the other projects described [here](/projects/): the local-first app for Windy Farm, a family farm in Poland's Pogórze region; FinanceFlow, my private finance app; and Bill Capture, an offline-first archive for receipts and bills on iOS. When I work on the house, the garden, the fields and other parts of the farm, new practical needs come up, and the Windy Farm app grows out of them.
 
 ## What I'm curious about
 
@@ -18,7 +18,7 @@ I'm interested in how to make data useful without making systems unnecessarily c
 
 ## A note about what you read here
 
-Everything I write here expresses my personal views and ideas. Early ideas may change, and posts about my projects are not official announcements or product roadmaps. For official information about a project, please go to that project's own website or public repository. If I change my mind or find an error, I'll add a dated update to the original post.
+Everything I write here expresses my personal views and ideas. Early ideas may change, and posts about my projects are not official announcements or product roadmaps. For official information about a project, please go to that project's own website or public repository. If I change my mind or find a significant error, I intend to note it in an update to the original post.
 
 ## Contact
 
@@ -27,3 +27,5 @@ If you'd like to discuss something I've written, or tell me about a different ap
 - **X:** [x.com/BalaRobert](https://x.com/BalaRobert)
 - **GitHub:** [github.com/BalaRobert](https://github.com/BalaRobert)
 - **LinkedIn:** [linkedin.com/in/rbala](https://www.linkedin.com/in/rbala)
+
+{% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<p><strong>Email:</strong> <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></p>{% endif %}

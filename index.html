@@ -5,7 +5,7 @@ title: Home
 <div class="home-intro prose">
   <h1>Bala Research</h1>
   <p class="tagline">Ideas, architecture and notes on building useful software.</p>
-  <p class="lead">I'm Robert Bala. I live between Kraków and the countryside in Poland, where I build software and write about the ideas behind it.</p>
+  <p class="lead">I'm Robert Bala. I work on software architecture and data integration. I split my time between Kraków and the Polish countryside, building my own software and writing about the ideas behind it.</p>
 </div>
 
 <section class="section prose">
@@ -80,5 +80,6 @@ title: Home
     {% for link in site.data.social %}
     <li><a href="{{ link.url }}">{{ link.name }}</a></li>
     {% endfor %}
+    {% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<li>Email: <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></li>{% endif %}
   </ul>
 </section>
