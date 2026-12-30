@@ -74,6 +74,12 @@ body_class: post-page
       <div class="notice" role="note"><p>This is a personal exploration, not an official announcement or roadmap. Plans may change.</p></div>
       {% endif %}
 
+      {% if page.originally_published %}
+      <p class="essay-origin">{{ page.originally_published | escape }}</p>
+      {% endif %}
+      {% if page.series %}
+      <p class="essay-series-note">{{ page.series.name | escape }} · Part {{ page.series.part }} of {{ page.series.total }}</p>
+      {% endif %}
       <div class="prose">
         {{ content }}
       </div>
