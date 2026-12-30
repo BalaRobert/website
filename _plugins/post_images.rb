@@ -83,6 +83,19 @@ module Jekyll
         "Read more"
       end
     end
+
+    def read_full_label(format)
+      case format.to_s.strip
+      when "Essay"
+        "Read the full essay"
+      when "Note"
+        "Read the full note"
+      when "Annual letter"
+        "Read the full letter"
+      else
+        "Read more"
+      end
+    end
   end
 end
 
