@@ -171,7 +171,7 @@ That was a useful result — not because Spark suddenly became faster, but becau
 
 There is a simple mechanical difference between the two paths.
 
-<figure class="essay-figure essay-ascii" markdown="1">
+<figure class="essay-figure essay-ascii essay-ascii--fit" markdown="1">
 {% raw %}
 ```text
 Track A:  Kafka event ──► JDBC Sink ──► UPSERT row in PG

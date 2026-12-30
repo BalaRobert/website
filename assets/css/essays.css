@@ -1,7 +1,7 @@
 /* Essay-specific prose: diagrams, tables, terminals, series cards. */
 .post-page .article-main {
   max-width: 100%;
-  overflow-x: clip;
+  min-width: 0;
 }
 
 .prose h3 {
@@ -77,19 +77,6 @@
   margin: 32px 0;
 }
 
-.prose figure.essay-figure picture,
-.prose figure.essay-figure img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  width: auto;
-  background: #fff;
-}
-
-.essay-diagram-link {
-  display: block;
-}
-
 .prose figure.essay-figure figcaption {
   margin-top: 10px;
   font-size: 14px;
@@ -97,9 +84,135 @@
   color: var(--muted);
 }
 
-.prose figure.essay-figure figcaption a {
-  margin-left: 8px;
+.prose figure.essay-figure figcaption .essay-diagram-open {
   white-space: nowrap;
+}
+
+.essay-diagram-desktop {
+  text-align: center;
+}
+
+.essay-diagram-link {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.essay-diagram-desktop img {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  background: #fff;
+}
+
+.essay-diagram-mobile {
+  display: none;
+  font: 400 14px/1.35 var(--sans, Inter, sans-serif);
+  color: #1b2421;
+}
+
+.essay-flow-node {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #12332b;
+  border-radius: 4px;
+  background: #f6f1e7;
+  text-align: center;
+}
+
+.essay-flow-arrow {
+  margin: 4px 0;
+  text-align: center;
+  color: #12332b;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.essay-flow-edge {
+  margin: 6px 0;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #12332b;
+  text-align: center;
+}
+
+.essay-flow-edge--dashed {
+  border-top: 1px dashed #12332b;
+  padding-top: 8px;
+}
+
+.essay-flow-group {
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid #1f6b52;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.essay-flow-group-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #12332b;
+  text-align: center;
+}
+
+.essay-flow-branch {
+  margin: 12px 0 0;
+}
+
+.essay-flow-branch-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4e5652;
+  text-align: left;
+}
+
+.essay-flow-seq {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: essay-seq;
+}
+
+.essay-flow-seq li {
+  margin: 0 0 10px;
+  padding: 0 0 0 1.6em;
+  position: relative;
+}
+
+.essay-flow-seq li.essay-flow-note-li {
+  padding-left: 0;
+  counter-increment: none;
+}
+
+.essay-flow-seq li.essay-flow-note-li::before {
+  content: none;
+  counter-increment: none;
+}
+
+.essay-flow-seq li::before {
+  counter-increment: essay-seq;
+  content: counter(essay-seq) ".";
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+  color: #12332b;
+}
+
+.essay-flow-note {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #a8480f;
+  border-radius: 4px;
+  background: #e9a23b;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #1b2421;
 }
 
 .essay-terminal .essay-terminal-title {
@@ -162,23 +275,17 @@
   color: var(--muted);
 }
 
-.essay-diagram-scroll {
+.essay-ascii-scroll {
   position: relative;
 }
 
-.essay-diagram-scroll .essay-diagram-link {
+.essay-ascii-scroll .essay-ascii-pre {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-.essay-diagram-scroll .essay-diagram-link picture,
-.essay-diagram-scroll .essay-diagram-link img {
-  max-width: none;
-  width: auto;
-}
-
-.essay-diagram-scroll::after {
-  content: "Scroll diagram →";
+.essay-ascii-scroll::after {
+  content: "Scroll →";
   display: none;
   margin-top: 6px;
   font-size: 12px;
@@ -202,11 +309,33 @@
     white-space: normal;
   }
 
-  .essay-diagram-scroll::after {
+  .essay-diagram-desktop {
+    display: none;
+  }
+
+  .essay-diagram-mobile {
     display: block;
   }
 
-  .essay-ascii pre {
-    max-width: 100%;
+  .prose figure.essay-figure figcaption .essay-diagram-open {
+    display: block;
+    margin: 6px 0 0;
+  }
+
+  .essay-ascii--fit pre {
+    font-size: 10px;
+    line-height: 1.65;
+    padding: 16px 14px;
+    white-space: pre;
+  }
+
+  .essay-ascii-scroll::after {
+    display: block;
+  }
+}
+
+@media (min-width: 701px) {
+  .essay-diagram-mobile {
+    display: none;
   }
 }

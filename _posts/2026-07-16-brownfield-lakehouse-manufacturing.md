@@ -29,13 +29,9 @@ Enterprise manufacturing ERP landscapes are not small pilots. A typical producti
 Architecture that ignores this scale produces elegant slides and painful production incidents.
 
 <figure class="essay-figure essay-diagram">
-  <a class="essay-diagram-link" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png">
-  <picture>
-    <source media="(max-width: 700px)" srcset="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1-mobile.png" width="784" height="892">
-    <img src="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png" alt="Data volume by domain maps to different consumer tiers" width="784" height="173" loading="lazy" decoding="async">
-  </picture>
-  </a>
-  <figcaption>Data volume by domain maps to different consumer tiers <a href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png">Open full-size diagram</a></figcaption>
+  <div class="essay-diagram-desktop"><a class="essay-diagram-link" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png"><img src="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png" alt="Data volume by domain maps to different consumer tiers" width="784" height="486" style="max-width:784px" loading="lazy" decoding="async"></a></div>
+  <div class="essay-diagram-mobile" role="img" aria-label="Data volume by domain maps to different consumer tiers"><div class="essay-flow-group"><p class="essay-flow-group-title">High-volume domains</p><p class="essay-flow-node">Production orders tens of millions of rows</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Warehouse transactions hundreds of millions to billions</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Finance and ledger billions of rows</p></div><p class="essay-flow-arrow" aria-hidden="true">↓</p><div class="essay-flow-group"><p class="essay-flow-group-title">Ingest and serve</p><p class="essay-flow-node">CDC sub-minute on hot tables</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Nightly batch T plus 1</p></div><div class="essay-flow-group"><p class="essay-flow-group-title">Who reads what</p><p class="essay-flow-node">PostgreSQL hot tier SSRS</p><p class="essay-flow-node">Trino ops and planning</p><p class="essay-flow-node">Delta cloud BI and finance at scale</p></div><p class="essay-flow-edge">from CDC sub-minute on hot tables → Iceberg</p><p class="essay-flow-edge">from Iceberg → Trino ops and planning</p><p class="essay-flow-edge">from CDC sub-minute on hot tables → PostgreSQL hot tier SSRS</p><p class="essay-flow-edge">from Nightly batch T plus 1 → Delta cloud BI and finance at scale</p><p class="essay-flow-edge essay-flow-edge--dashed">Iceberg ⇢ sync → Delta cloud BI and finance at scale</p></div>
+  <figcaption>Data volume by domain maps to different consumer tiers <a class="essay-diagram-open" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-1.png">Open full-size diagram</a></figcaption>
 </figure>
 
 ## Batch still dominates — and you cannot switch it off
@@ -45,13 +41,9 @@ The production ingest path today is overwhelmingly **nightly JDBC batch**: hundr
 Why not cut over? Because SSRS report suites, Power BI datasets, dbt models, and years of business logic sit on the batch path. Turning it off to "simplify architecture" would stop finance close reports and production KPIs the business runs every morning. As Chief IT Architect, my mandate is **parallel operation** until consumer migration is proven, not parallel promises.
 
 <figure class="essay-figure essay-diagram">
-  <a class="essay-diagram-link" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png">
-  <picture>
-    <source media="(max-width: 700px)" srcset="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2-mobile.png" width="784" height="676">
-    <img src="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png" alt="Brownfield reality: three consumer paths run in parallel during incubation" width="784" height="512" loading="lazy" decoding="async">
-  </picture>
-  </a>
-  <figcaption>Brownfield reality: three consumer paths run in parallel during incubation <a href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png">Open full-size diagram</a></figcaption>
+  <div class="essay-diagram-desktop"><a class="essay-diagram-link" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png"><img src="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png" alt="Brownfield reality: three consumer paths run in parallel during incubation" width="784" height="512" style="max-width:784px" loading="lazy" decoding="async"></a></div>
+  <div class="essay-diagram-mobile" role="img" aria-label="Brownfield reality: three consumer paths run in parallel during incubation"><p class="essay-flow-node">ERP Oracle operational database</p><div class="essay-flow-branch"><p class="essay-flow-branch-label">Batch path</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Nightly JDBC batch 300 plus tables</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Delta Lake in cloud</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Databricks analytics</p></div><div class="essay-flow-branch"><p class="essay-flow-branch-label">CDC lake path</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">CDC streaming pilot</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Iceberg on-prem</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Trino SQL serving</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Production and warehouse supervision</p><p class="essay-flow-edge essay-flow-edge--dashed">Iceberg on-prem ⇢ object sync → Delta Lake in cloud</p></div><div class="essay-flow-branch"><p class="essay-flow-branch-label">Legacy reporting path</p><p class="essay-flow-edge">from CDC streaming pilot → JDBC sink to PostgreSQL</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">JDBC sink to PostgreSQL</p><p class="essay-flow-arrow" aria-hidden="true">↓</p><p class="essay-flow-node">Legacy SSRS reporting</p></div></div>
+  <figcaption>Brownfield reality: three consumer paths run in parallel during incubation <a class="essay-diagram-open" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png">Open full-size diagram</a></figcaption>
 </figure>
 
 ## Two lakehouse formats and three consumption paths
