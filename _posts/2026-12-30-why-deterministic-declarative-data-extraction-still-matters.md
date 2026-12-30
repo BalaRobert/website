@@ -7,9 +7,7 @@ format: Essay
 summary: "Language models make it easy to extract data from unfamiliar pages. For jobs that run again and again, I still want explicit rules that I can read, test and rerun."
 tags: [webharvest]
 hypothetical: true
-draft: true
-sample: true
-published: false
+published: true
 ---
 
 Consider a hypothetical scenario. Every week, a job collects public data from the same set of pages, such as a list of municipal projects with their names, locations and status. One week, one of the sites changes its layout. The job still finishes, and the table still fills up, but the status column now contains text from a neighbouring element. Nobody notices until someone makes a decision based on it.

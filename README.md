@@ -29,12 +29,14 @@ Canonical site URL: `url: https://balaresearch.com` in `_config.yml` only (`base
    git checkout cursor/bala-personal-site-3192
    ```
 
-3. **Install and serve** (includes draft/sample posts):
+3. **Install and serve:**
 
    ```bash
    bundle install
-   bundle exec jekyll serve --unpublished
+   bundle exec jekyll serve
    ```
+
+   Use `bundle exec jekyll serve --unpublished` when previewing posts still marked `published: false`.
 
 4. Open [http://127.0.0.1:4000](http://127.0.0.1:4000) (Jekyll’s default). Built HTML in CI uses `https://balaresearch.com` from `_config.yml`; only the local server address differs while previewing.
 
@@ -46,7 +48,7 @@ JEKYLL_ENV=production bundle exec jekyll build
 
 ### Security note
 
-The sample post is `published: false`, which keeps it out of the **built** site. **`published: false` does not hide the file in Git.** If this repository is ever made **public**, anyone can read the unpublished post and full git history. Keep the repo private until you intentionally publish that content or remove it from the tree.
+**`published: false` does not hide a post in Git.** If this repository is ever made **public**, anyone can read files for unpublished posts and the full git history, even when those posts are omitted from the built site.
 
 ## Adding a post
 
