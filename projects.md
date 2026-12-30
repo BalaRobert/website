@@ -1,7 +1,10 @@
 ---
 layout: page
 title: Projects
+description: Open-source tools and personal software projects that Robert Bala builds and writes about, including WebHarvest, Windy Farm, FinanceFlow and Bill Capture.
 permalink: /projects/
+page_class: projects-page
+kicker: From ideas to practice
 ---
 
 These are the projects I work on and often return to in my writing. Each has its own identity; official information lives on the project's own pages.

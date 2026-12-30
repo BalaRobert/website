@@ -1,28 +1,19 @@
 <!DOCTYPE html>
 <html lang="{{ site.lang | default: 'en' }}">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{% if page.description %}{{ page.description }}{% elsif page.summary %}{{ page.summary }}{% else %}{{ site.description }}{% endif %}">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <link rel="alternate" type="application/atom+xml" title="Bala Research" href="{{ '/feed.xml' | relative_url }}">
-  <meta property="og:title" content="{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}">
-  <meta property="og:description" content="{% if page.description %}{{ page.description }}{% elsif page.summary %}{{ page.summary }}{% else %}{{ site.description }}{% endif %}">
-  <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
-  <meta property="og:locale" content="en">
-  <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% include head.html %}
+  {% include json-ld.html %}
 </head>
-<body>
+<body class="{{ page.body_class }}">
   <a class="skip-link" href="#main">Skip to content</a>
-  {% include header.html %}
-  <main id="main" class="main">
-    <div class="wrap">
+  <div class="site">
+    {% unless page.hide_header %}
+    {% include header.html %}
+    {% endunless %}
+    <main id="main">
       {{ content }}
-    </div>
-  </main>
-  {% include footer.html %}
+    </main>
+    {% include footer.html %}
+  </div>
 </body>
 </html>

@@ -1,7 +1,10 @@
 ---
 layout: page
 title: About
+description: Robert Bala writes about software architecture, data integration and useful ideas from Kraków and the Polish countryside.
 permalink: /about/
+page_class: about-page
+kicker: About the author
 ---
 
 I'm Robert Bala. I live between Kraków and the countryside in Poland, and I'm interested in how to build software, how to keep it useful and how to organize the work around it.
@@ -16,6 +19,8 @@ I'm also building the other projects described [here](/projects/): the local-fir
 
 I'm interested in how to make data useful without making systems unnecessarily complicated, and in how applications can keep working when the network is unavailable. I'm also curious about how people can organize their work with AI agents while keeping clear responsibility for decisions. Bala Research is where I put these thoughts in writing, including ideas that are still only sketches.
 
+<p><strong>Bala Research</strong> is where I write about useful solutions, software architecture and the way we organize our work. I care most about whether an idea holds up in practice, so I write about questions as well as conclusions, and some of what you read here will be unfinished.</p>
+
 ## A note about what you read here
 
 Everything I write here expresses my personal views and ideas. Early ideas may change, and posts about my projects are not official announcements or product roadmaps. For official information about a project, please go to that project's own website or public repository. If I change my mind or find a significant error, I intend to note it in an update to the original post.
@@ -28,4 +33,6 @@ If you'd like to discuss something I've written, or tell me about a different ap
 - **GitHub:** [github.com/BalaRobert](https://github.com/BalaRobert)
 - **LinkedIn:** [linkedin.com/in/rbala](https://www.linkedin.com/in/rbala)
 
-{% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}<p><strong>Email:</strong> <a href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></p>{% endif %}
+{% assign contact_email = site.contact_email | default: "" | strip %}{% if contact_email != "" %}
+<p><strong>Email:</strong> <a class="contact-email" href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></p>
+{% endif %}

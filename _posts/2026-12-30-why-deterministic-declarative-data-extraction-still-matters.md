@@ -4,10 +4,28 @@ date: 2026-12-30
 updated:
 topic: data-and-automation
 format: Essay
+description: "Language models make it easy to extract data from unfamiliar pages. For recurring jobs, I still want explicit rules I can read, test and rerun."
 summary: "Language models make it easy to extract data from unfamiliar pages. For jobs that run again and again, I still want explicit rules that I can read, test and rerun."
+kicker: Rules over guesswork
+cover: article-cover
+cover_alt: Scattered paper pieces pass through three amber frames and become an orderly table.
+pull_quote: A visible error would have been annoying. A silent change is worse, because incorrect data can look just like correct data.
 tags: [webharvest]
 hypothetical: true
 published: true
+essay_sections:
+  - id: what-repeatable-pipelines-give-us
+    title: What repeatable pipelines give us
+    summary: Given the same saved input and the same rules, the engine produces the same output.
+    image: repeatable
+  - id: where-fixed-rules-struggle
+    title: Where fixed rules struggle
+    summary: Writing selectors takes time, a redesigned page can break them, and some information is simply written as prose.
+    image: struggle
+  - id: a-hybrid-approach
+    title: A hybrid approach
+    summary: My working hypothesis is that a language model could also help maintain the extraction rules themselves.
+    image: hybrid
 ---
 
 Consider a hypothetical scenario. Every week, a job collects public data from the same set of pages, such as a list of municipal projects with their names, locations and status. One week, one of the sites changes its layout. The job still finishes, and the table still fills up, but the status column now contains text from a neighbouring element. Nobody notices until someone makes a decision based on it.

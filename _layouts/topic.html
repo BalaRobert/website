@@ -1,5 +1,6 @@
 ---
 layout: default
+body_class: inner-page
 ---
 {% assign topic_slug = page.topic %}
 {% assign topic_data = nil %}
@@ -8,22 +9,24 @@ layout: default
     {% assign topic_data = t %}
   {% endif %}
 {% endfor %}
+{% assign topic_posts = site.posts | where: 'topic', topic_slug %}
 
-<article class="page prose">
-  <header class="page-header">
-    <p class="post-kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
-    <h1>{{ topic_data.title }}</h1>
-    <p>{{ topic_data.description }}</p>
-  </header>
+<div class="page-shell writing-archive">
+  <p class="kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
+  <h1>{{ topic_data.title }}</h1>
+  <p class="page-deck">{{ topic_data.description }}</p>
 
-  {% assign topic_posts = site.posts | where: "topic", topic_slug %}
   {% if topic_posts.size > 0 %}
-  <ul class="card-list">
+  <ul class="archive-list">
     {% for post in topic_posts %}
-      {% include post-card.html post=post %}
+    <li class="archive-item">
+      <p class="kicker">{{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+      {% if post.summary %}<p class="card-summary">{{ post.summary }}</p>{% endif %}
+    </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty-state">Nothing has been published on this topic yet. You can browse the <a href="{{ '/writing/' | relative_url }}">other topics</a> or <a href="{{ '/feed.xml' | relative_url }}">subscribe via RSS</a> to read new posts as they appear.</p>
+  <p class="section-deck">Nothing has been published on this topic yet. You can browse the <a href="{{ '/writing/' | relative_url }}">other topics</a> or <a href="{{ '/feed.xml' | relative_url }}">subscribe via RSS</a> to read new posts as they appear.</p>
   {% endif %}
-</article>
+</div>

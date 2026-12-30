@@ -1,56 +1,55 @@
 ---
 layout: default
+body_class: inner-page
 title: Writing
+description: Essays, notes and annual letters by Robert Bala on data pipelines, software architecture, organization and useful ideas.
 permalink: /writing/
 ---
-<div class="writing-archive prose">
+<div class="page-shell writing-archive">
+  <p class="kicker">Archive</p>
   <h1>Writing</h1>
-</div>
+  <p class="page-deck">Essays, notes and annual letters on building software that stays useful.</p>
 
-<section class="section">
-  <h2>All writing</h2>
   {% if site.posts.size > 0 %}
   <ul class="archive-list">
     {% for post in site.posts %}
-    <li>
-      <article>
-        <p class="card-kicker">{{ post.topic | topic_title }} · {{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %B %Y" }}</time></p>
-        <h3 class="card-title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-        {% if post.summary %}
-        <p class="card-summary">{{ post.summary }}</p>
-        {% endif %}
-      </article>
+    <li class="archive-item">
+      <p class="kicker"><a href="{{ '/topics/' | append: post.topic | append: '/' | relative_url }}">{{ post.topic | topic_title }}</a> · {{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+      {% if post.summary %}
+      <p class="card-summary">{{ post.summary }}</p>
+      {% endif %}
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty-state">There are no posts here yet.</p>
+  <p class="section-deck">There are no posts here yet.</p>
   {% endif %}
-  <p class="rss-link"><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
-</section>
 
-<section class="section prose">
-  <h2>Topics</h2>
+  <p class="section-deck" style="margin-top:36px"><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
+
+  <h2 style="margin-top:56px;font-size:37px">Topics</h2>
   {% for topic in site.data.topics %}
-  <div class="topic-block">
-    <h3 class="topic-title"><a href="{{ '/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
-    <p>{{ topic.description }}</p>
-  </div>
+    {% assign topic_post_count = topic.slug | topic_has_posts %}
+    {% if topic_post_count %}
+    <div class="topic-block">
+      <h2><a href="{{ '/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h2>
+      <p>{{ topic.description }}</p>
+    </div>
+    {% endif %}
   {% endfor %}
-</section>
 
-<section class="section prose">
-  <h2>Formats</h2>
+  <h2 style="margin-top:48px;font-size:37px">Formats</h2>
   <div class="format-block">
-    <p class="format-label">Essay</p>
+    <p class="kicker">Essay</p>
     <p>Longer pieces that develop one argument from experience and research, and end with the questions I still have.</p>
   </div>
   <div class="format-block">
-    <p class="format-label">Note</p>
+    <p class="kicker">Note</p>
     <p>Shorter sketches of an idea, an experiment, a lesson or something I've been reading.</p>
   </div>
   <div class="format-block">
-    <p class="format-label">Annual letter</p>
+    <p class="kicker">Annual letter</p>
     <p>A look back at the year: what I worked on, what I learned, which assumptions changed and what I'd like to explore next.</p>
   </div>
-</section>
+</div>
