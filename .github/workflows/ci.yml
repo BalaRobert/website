@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Build site (preview, includes unpublished)
+        run: bundle exec jekyll build --unpublished
+
+      - name: Check internal links
+        run: |
+          bundle exec htmlproofer ./_site \
+            --disable-external \
+            --allow-hash-href \
+            --no-enforce-https
+
+      - name: Production build (excludes unpublished posts)
+        run: bundle exec jekyll build --destination _site_production
+        env:
+          JEKYLL_ENV: production
+
+      - name: Verify sample post omitted from production
+        run: |
+          if [ -d _site_production/research/2026/why-deterministic-declarative-data-extraction-still-matters ]; then
+            echo "Unpublished sample post was built in production mode"
+            exit 1
+          fi
+
+      - name: Production internal links
+        run: |
+          bundle exec htmlproofer ./_site_production \
+            --disable-external \
+            --allow-hash-href \
+            --no-enforce-https

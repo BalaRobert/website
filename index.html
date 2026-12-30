@@ -1,0 +1,92 @@
+---
+layout: default
+title: Home
+---
+<div class="home-intro prose">
+  <h1>Robert Bala</h1>
+  <p class="lead">I'm Robert Bala: I live between Kraków and the countryside in Poland, where I build software and write about the ideas behind it.</p>
+</div>
+
+<section class="section prose">
+  <h2>Why I write</h2>
+  <p><strong>Bala Research</strong> is where I write about useful solutions, software architecture and the way we organize our work. I care most about whether an idea holds up in practice, so I write about questions as well as conclusions, and some of what you read here will be unfinished.</p>
+</section>
+
+{% assign latest_posts = site.posts | limit: 3 %}
+{% assign latest_urls = "" %}
+{% for p in latest_posts %}
+  {% assign latest_urls = latest_urls | append: p.url | append: "|" %}
+{% endfor %}
+
+{% assign featured_post = nil %}
+{% for p in site.posts %}
+  {% if p.format == "Essay" %}
+    {% unless latest_urls contains p.url %}
+      {% assign featured_post = p %}
+      {% break %}
+    {% endunless %}
+  {% endif %}
+{% endfor %}
+
+<section class="section">
+  <div class="section-header wrap">
+    <h2>Latest writing</h2>
+    {% if site.posts.size > 0 %}
+    <a href="{{ '/research/' | relative_url }}">All writing</a>
+    {% endif %}
+  </div>
+  <div class="wrap">
+    {% if site.posts.size > 0 %}
+    <ul class="card-list">
+      {% for post in latest_posts %}
+        {% include post-card.html post=post %}
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No posts have been published yet. In the meantime, you can read about the <a href="{{ '/projects/' | relative_url }}">projects I'm working on</a>.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if featured_post %}
+<section class="section">
+  <div class="wrap">
+    <h2>Featured essay</h2>
+    <div class="featured-essay">
+      <p class="card-kicker">{{ featured_post.topic | topic_title }} · {{ featured_post.format }}</p>
+      <h3 class="card-title"><a href="{{ featured_post.url | relative_url }}">{{ featured_post.title }}</a></h3>
+      {% if featured_post.summary %}
+      <p class="card-summary">{{ featured_post.summary }}</p>
+      {% endif %}
+      <a class="button" href="{{ featured_post.url | relative_url }}">Read the essay</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="section-intro">These projects are often where my questions start.</p>
+    <ul class="card-list card-list--grid">
+      {% for project in site.data.projects-home %}
+      <li class="card project-card">
+        <h3>{{ project.title }}</h3>
+        <p>{{ project.summary }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    <p><a href="{{ '/projects/' | relative_url }}">More about my projects</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Find me elsewhere</h2>
+    <ul class="social-list">
+      {% for link in site.data.social %}
+      <li><a href="{{ link.url }}">{{ link.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

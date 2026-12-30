@@ -1,0 +1,15 @@
+- slug: data-and-automation
+  title: Data & Automation
+  description: How we extract, combine and automate the handling of data. I write here about extraction pipelines, integrations, declarative workflows and documents, often using WebHarvest, FinanceFlow and Bill Capture as examples.
+
+- slug: systems-and-architecture
+  title: Systems & Architecture
+  description: How to design software that is understandable, reliable and possible to maintain over many years. Topics include modular design, local-first applications and software that keeps working without an internet connection.
+
+- slug: organization
+  title: People, Organization & AI Agents
+  description: "How people and AI agents work together: dividing responsibilities, handing off tasks, reviewing work, collaborating on open-source projects and learning along the way."
+
+- slug: ideas
+  title: Ideas & Useful Solutions
+  description: Early ideas for tools and improvements, including unofficial thoughts about my own projects and observations from living between Kraków and the countryside. If an idea fits one of the other topics more closely, I'll write about it there.

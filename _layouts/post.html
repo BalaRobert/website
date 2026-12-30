@@ -1,0 +1,55 @@
+---
+layout: default
+---
+<article class="post prose">
+  {% if page.draft or page.sample %}
+  <p class="notice notice-draft" role="status">Sample draft for private review. Not for publication.</p>
+  {% endif %}
+  {% if page.hypothetical %}
+  <blockquote class="notice notice-hypothetical">
+    <p>This is a personal exploration, not an official announcement or roadmap. Plans may change.</p>
+  </blockquote>
+  {% endif %}
+
+  <header class="post-header">
+    <p class="post-kicker">{{ page.topic | topic_title }} · {{ page.format }}</p>
+    <h1>{{ page.title }}</h1>
+    <p class="post-byline">By Robert Bala</p>
+    <p class="post-dates">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+      {% if page.updated %}
+      · <span class="post-updated">Updated <time datetime="{{ page.updated | date_to_xmlschema }}">{{ page.updated | date: "%-d %B %Y" }}</time></span>
+      {% endif %}
+    </p>
+    {% if page.summary %}
+    <p class="post-summary">{{ page.summary }}</p>
+    {% endif %}
+  </header>
+
+  <div class="post-content">
+    {{ content }}
+  </div>
+
+  <aside class="author-box">
+    <h2>About the author</h2>
+    <p>I'm Robert Bala. I live between Kraków and the countryside in Poland, where I build software and write about architecture, data and organizing work. <a href="{{ '/about/' | relative_url }}">More about me</a></p>
+  </aside>
+
+  {% assign related = site.posts | where_exp: "item", "item.url != page.url" | where: "topic", page.topic | limit: 3 %}
+  {% if related.size > 0 %}
+  <section class="related-posts">
+    <h2>Related reading</h2>
+    <ul class="card-list">
+      {% for post in related %}
+        {% include post-card.html post=post %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="reply-invitation">
+    <h2>What do you think?</h2>
+    <p>If this raised a question for you, or if your experience points in a different direction, I'd like to hear about it. Counterexamples are especially useful, because they help me see where an idea needs to change. You can reach me on <a href="https://www.linkedin.com/in/rbala">LinkedIn</a>, <a href="https://x.com/BalaRobert">X</a> or <a href="https://github.com/BalaRobert">GitHub</a>.</p>
+    <p><a href="{{ '/research/feed.xml' | relative_url }}">Subscribe via RSS</a> to follow new posts.</p>
+  </section>
+</article>

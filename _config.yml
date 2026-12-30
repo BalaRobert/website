@@ -1,0 +1,39 @@
+title: Robert Bala
+description: Robert Bala writes about software, systems and useful ideas on Bala Research.
+lang: en
+url: http://localhost:4000
+baseurl: ""
+
+permalink: pretty
+
+markdown: kramdown
+kramdown:
+  input: GFM
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+
+feed:
+  path: research/feed.xml
+  description: "Bala Research by Robert Bala: essays, notes and annual letters on ideas, architecture and building useful software."
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .bundle
+  - .github
+  - scripts
+  - package.json
+  - package-lock.json
+  - node_modules
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      permalink: /research/:year/:title/
