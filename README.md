@@ -67,4 +67,10 @@ Do **not** enable anything until you are ready to go live. Typical sequence:
 
 ## CI
 
-On pull requests and pushes to `main`: production-env preview build with `--unpublished`, production build, html-proofer, verification that `published: false` posts are omitted, and checks that output contains no `/research/` or `localhost` and uses `https://balaresearch.com` in HTML/XML/text artifacts.
+On pull requests and pushes to `main`: production-env preview build with `--unpublished`, production build, html-proofer, verification that `published: false` posts are omitted, and `verify_build_output.rb` on the built tree:
+
+- no top-level `research/` directory;
+- `canonical` and `og:url` in `<head>` on layout pages (skips root `google*.html` verification files);
+- every sitemap `<loc>`, feed `<link href>` (not post body/summary), and `Sitemap:` in `robots.txt` use exactly `https://balaresearch.com` (host match, not substring).
+
+Post copy and verification HTML are not scanned for `localhost` or `/research/`.
