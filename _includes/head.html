@@ -1,7 +1,7 @@
 {% assign contact_email = site.contact_email | default: "" | strip %}
 {% assign page_description = page.description | default: page.summary | default: site.description %}
 {% if page.url == '/' %}
-  {% assign meta_title = "Bala Research — Software Architecture by Robert Bala" %}
+  {% assign meta_title = "Bala Research: Software Architecture by Robert Bala" %}
   {% assign og_title = meta_title %}
 {% elsif page.layout == 'post' %}
   {% assign meta_title = page.title | append: " · " | append: site.title %}
