@@ -4,7 +4,7 @@ title: Home
 ---
 <div class="home-intro prose">
   <h1>Robert Bala</h1>
-  <p class="lead">I'm Robert Bala: I live between Kraków and the countryside in Poland, where I build software and write about the ideas behind it.</p>
+  <p class="lead">I live between Kraków and the countryside in Poland, where I build software and write about the ideas behind it.</p>
 </div>
 
 <section class="section prose">
@@ -12,9 +12,8 @@ title: Home
   <p><strong>Bala Research</strong> is where I write about useful solutions, software architecture and the way we organize our work. I care most about whether an idea holds up in practice, so I write about questions as well as conclusions, and some of what you read here will be unfinished.</p>
 </section>
 
-{% assign latest_posts = site.posts | limit: 3 %}
 {% assign latest_urls = "" %}
-{% for p in latest_posts %}
+{% for p in site.posts limit:3 %}
   {% assign latest_urls = latest_urls | append: p.url | append: "|" %}
 {% endfor %}
 
@@ -37,7 +36,7 @@ title: Home
   </div>
   {% if site.posts.size > 0 %}
   <ul class="card-list">
-    {% for post in latest_posts %}
+    {% for post in site.posts limit:3 %}
       {% include post-card.html post=post %}
     {% endfor %}
   </ul>
@@ -66,7 +65,7 @@ title: Home
   <ul class="card-list card-list--grid">
     {% for project in site.data.projects-home %}
     <li class="card project-card">
-      <h3>{{ project.title }}</h3>
+      <h3 class="card-title"><a href="{{ '/projects/' | relative_url }}#{{ project.anchor }}">{{ project.title }}</a></h3>
       <p>{{ project.summary }}</p>
     </li>
     {% endfor %}

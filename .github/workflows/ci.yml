@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -34,12 +34,8 @@ jobs:
         env:
           JEKYLL_ENV: production
 
-      - name: Verify sample post omitted from production
-        run: |
-          if [ -d _site_production/research/2026/why-deterministic-declarative-data-extraction-still-matters ]; then
-            echo "Unpublished sample post was built in production mode"
-            exit 1
-          fi
+      - name: Verify unpublished posts omitted from production
+        run: bundle exec ruby scripts/verify_unpublished_not_in_production.rb
 
       - name: Production internal links
         run: |

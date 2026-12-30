@@ -406,7 +406,7 @@ a:focus-visible {
 }
 
 .rss-link {
-  margin-top: var(--space-md);
+  margin-top: var(--space-xl);
   font-size: 0.9375rem;
   color: var(--muted);
 }

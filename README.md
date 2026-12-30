@@ -15,7 +15,7 @@ Private draft of [Robert Bala](https://github.com/BalaRobert)'s English website 
 2. **Clone and check out this branch** (replace the branch name with the one from your pull request):
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/BalaRobert/website.git
    cd website
    git fetch origin
    git checkout cursor/bala-personal-site-3192

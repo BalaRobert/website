@@ -29,12 +29,12 @@ layout: default
     <p>I'm Robert Bala. I live between Kraków and the countryside in Poland, where I build software and write about architecture, data and organizing work. <a href="{{ '/about/' | relative_url }}">More about me</a></p>
   </aside>
 
-  {% assign related = site.posts | where_exp: "item", "item.url != page.url" | where: "topic", page.topic | limit: 3 %}
-  {% if related.size > 0 %}
+  {% assign related_candidates = site.posts | where_exp: "item", "item.url != page.url" | where: "topic", page.topic %}
+  {% if related_candidates.size > 0 %}
   <section class="related-posts">
     <h2>Related reading</h2>
     <ul class="card-list">
-      {% for post in related %}
+      {% for post in related_candidates limit:3 %}
         {% include post-card.html post=post %}
       {% endfor %}
     </ul>
