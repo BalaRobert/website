@@ -8,17 +8,17 @@ permalink: /research/
   <p class="tagline">Ideas, architecture and notes on building useful software.</p>
 </div>
 
-<section class="section wrap prose">
+<section class="section prose">
   <h2>Topics</h2>
   {% for topic in site.data.topics %}
   <div class="topic-block">
-    <h3><a href="{{ '/research/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
+    <h3 class="topic-title"><a href="{{ '/research/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.title }}</a></h3>
     <p>{{ topic.description }}</p>
   </div>
   {% endfor %}
 </section>
 
-<section class="section wrap prose">
+<section class="section prose">
   <h2>Formats</h2>
   <div class="format-block">
     <p class="format-label">Essay</p>
@@ -34,7 +34,7 @@ permalink: /research/
   </div>
 </section>
 
-<section class="section wrap">
+<section class="section">
   <h2>All writing</h2>
   {% if site.posts.size > 0 %}
   <ul class="archive-list">

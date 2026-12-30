@@ -6,20 +6,14 @@ layout: default
   <p class="notice notice-draft" role="status">Sample draft for private review. Not for publication.</p>
   {% endif %}
   {% if page.hypothetical %}
-  <blockquote class="notice notice-hypothetical">
-    <p>This is a personal exploration, not an official announcement or roadmap. Plans may change.</p>
-  </blockquote>
+  <p class="notice notice-hypothetical" role="note">This is a personal exploration, not an official announcement or roadmap. Plans may change.</p>
   {% endif %}
 
   <header class="post-header">
     <p class="post-kicker">{{ page.topic | topic_title }} · {{ page.format }}</p>
     <h1>{{ page.title }}</h1>
-    <p class="post-byline">By Robert Bala</p>
-    <p class="post-dates">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
-      {% if page.updated %}
-      · <span class="post-updated">Updated <time datetime="{{ page.updated | date_to_xmlschema }}">{{ page.updated | date: "%-d %B %Y" }}</time></span>
-      {% endif %}
+    <p class="post-meta">
+      <span class="post-byline">By Robert Bala</span><span class="post-meta-sep" aria-hidden="true"> · </span><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.updated %}<span class="post-meta-sep" aria-hidden="true"> · </span><span class="post-updated">Updated <time datetime="{{ page.updated | date_to_xmlschema }}">{{ page.updated | date: "%-d %B %Y" }}</time></span>{% endif %}
     </p>
     {% if page.summary %}
     <p class="post-summary">{{ page.summary }}</p>
