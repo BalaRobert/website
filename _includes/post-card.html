@@ -1,0 +1,9 @@
+<li class="card">
+  <article>
+    <p class="card-kicker">{{ include.post.topic | topic_title }} · {{ include.post.format }}</p>
+    <h3 class="card-title"><a href="{{ include.post.url | relative_url }}">{{ include.post.title }}</a></h3>
+    {% if include.post.summary %}
+    <p class="card-summary">{{ include.post.summary }}</p>
+    {% endif %}
+  </article>
+</li>

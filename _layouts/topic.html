@@ -1,0 +1,29 @@
+---
+layout: default
+---
+{% assign topic_slug = page.topic %}
+{% assign topic_data = nil %}
+{% for t in site.data.topics %}
+  {% if t.slug == topic_slug %}
+    {% assign topic_data = t %}
+  {% endif %}
+{% endfor %}
+
+<article class="page prose">
+  <header class="page-header">
+    <p class="post-kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
+    <h1>{{ topic_data.title }}</h1>
+    <p>{{ topic_data.description }}</p>
+  </header>
+
+  {% assign topic_posts = site.posts | where: "topic", topic_slug %}
+  {% if topic_posts.size > 0 %}
+  <ul class="card-list">
+    {% for post in topic_posts %}
+      {% include post-card.html post=post %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">Nothing has been published on this topic yet. You can browse the <a href="{{ '/writing/' | relative_url }}">other topics</a> or <a href="{{ '/feed.xml' | relative_url }}">subscribe via RSS</a> to read new posts as they appear.</p>
+  {% endif %}
+</article>
