@@ -47,7 +47,8 @@ CI runs the same checks as below on pull requests and `main`.
 
 1. Add `_posts/YYYY-MM-DD-your-slug.md` with front matter:
    - **Required:** `title`, `date`, `topic` (slug in `_data/topics.yml`), `format`, `summary`, `tags`, `published`
-   - **Optional:** `description` (meta; defaults to `summary`), `kicker` (hero label), `cover` (image basename under `assets/images/`, without extension; defaults to topic hero), `cover_alt`, `card_image` (topic card basename under `assets/images/topics/`), `pull_quote` (home pull quote), `essay_sections` (home rows when few posts exist: `id`, `title`, `summary`, `image`), `hypothetical`, `draft`, `sample`, `updated`
+   - **Optional:** `description` (meta; defaults to `summary`), `kicker` (home hero label), `hero` (home hero image basename under `assets/images/`, without extension), `cover` (article page cover; defaults to `article-cover`), `cover_alt`, `card` or `card_image` (list/card thumbnail), `og_image` (1200×630 JPEG basename, without `.jpg`; defaults to `topics/<topic>-og` or site `og`), `pull_quote` (home pull quote), `essay_sections` (home rows when few posts exist: `id`, `title`, `summary`, `image`), `hypothetical`, `draft`, `sample`, `updated`
+   - **Image fallbacks:** unknown `topic` slugs use site `hero` / `og` for hero and social images, and `topics/<known-topic>` card art when topic assets exist in `_data/topics.yml`.
 2. Preview with `bundle exec jekyll serve --unpublished` before setting `published: true`.
 
 ### Before publishing

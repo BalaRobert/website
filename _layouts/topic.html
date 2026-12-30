@@ -12,7 +12,7 @@ body_class: inner-page
 {% assign topic_posts = site.posts | where: 'topic', topic_slug %}
 
 <div class="page-shell writing-archive">
-  <p class="kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
+  <p class="kicker page-kicker"><a href="{{ '/writing/' | relative_url }}">Writing</a></p>
   <h1>{{ topic_data.title }}</h1>
   <p class="page-deck">{{ topic_data.description }}</p>
 
@@ -20,9 +20,14 @@ body_class: inner-page
   <ul class="archive-list">
     {% for post in topic_posts %}
     <li class="archive-item">
-      <p class="kicker">{{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
-      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-      {% if post.summary %}<p class="card-summary">{{ post.summary }}</p>{% endif %}
+      <a class="archive-thumb-link" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {% include post-thumb.html post=post %}
+      </a>
+      <div class="archive-body">
+        <p class="kicker archive-kicker">{{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
+        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+        {% if post.summary %}<p class="card-summary">{{ post.summary }}</p>{% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>

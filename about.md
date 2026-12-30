@@ -19,8 +19,6 @@ I'm also building the other projects described [here](/projects/): the local-fir
 
 I'm interested in how to make data useful without making systems unnecessarily complicated, and in how applications can keep working when the network is unavailable. I'm also curious about how people can organize their work with AI agents while keeping clear responsibility for decisions. Bala Research is where I put these thoughts in writing, including ideas that are still only sketches.
 
-<p><strong>Bala Research</strong> is where I write about useful solutions, software architecture and the way we organize our work. I care most about whether an idea holds up in practice, so I write about questions as well as conclusions, and some of what you read here will be unfinished.</p>
-
 ## A note about what you read here
 
 Everything I write here expresses my personal views and ideas. Early ideas may change, and posts about my projects are not official announcements or product roadmaps. For official information about a project, please go to that project's own website or public repository. If I change my mind or find a significant error, I intend to note it in an update to the original post.

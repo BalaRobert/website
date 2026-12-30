@@ -15,18 +15,9 @@
 {% endif %}
 
 {% if page.layout == 'post' %}
-  {% assign topic_slug = page.topic %}
-  {% if page.og_image %}
-    {% assign share_image = page.og_image | absolute_url %}
-  {% elsif page.image %}
-    {% capture share_path %}/assets/images/{{ page.image }}-og.jpg{% endcapture %}
-    {% assign share_image = share_path | absolute_url %}
-  {% elsif topic_slug %}
-    {% capture share_path %}/assets/images/topics/{{ topic_slug }}-og.jpg{% endcapture %}
-    {% assign share_image = share_path | absolute_url %}
-  {% else %}
-    {% assign share_image = '/assets/images/og.jpg' | absolute_url %}
-  {% endif %}
+  {% assign og_base = page | post_image_base: 'og' %}
+  {% capture share_path %}/assets/images/{{ og_base }}.jpg{% endcapture %}
+  {% assign share_image = share_path | absolute_url %}
   {% if page.cover_alt %}
     {% assign share_alt = page.cover_alt %}
   {% else %}

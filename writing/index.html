@@ -6,7 +6,7 @@ description: Essays, notes and annual letters by Robert Bala on data pipelines, 
 permalink: /writing/
 ---
 <div class="page-shell writing-archive">
-  <p class="kicker">Archive</p>
+  <p class="kicker page-kicker">Archive</p>
   <h1>Writing</h1>
   <p class="page-deck">Essays, notes and annual letters on building software that stays useful.</p>
 
@@ -14,11 +14,16 @@ permalink: /writing/
   <ul class="archive-list">
     {% for post in site.posts %}
     <li class="archive-item">
-      <p class="kicker"><a href="{{ '/topics/' | append: post.topic | append: '/' | relative_url }}">{{ post.topic | topic_title }}</a> · {{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
-      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-      {% if post.summary %}
-      <p class="card-summary">{{ post.summary }}</p>
-      {% endif %}
+      <a class="archive-thumb-link" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
+        {% include post-thumb.html post=post %}
+      </a>
+      <div class="archive-body">
+        <p class="kicker archive-kicker"><a href="{{ '/topics/' | append: post.topic | append: '/' | relative_url }}">{{ post.topic | topic_title }}</a> · {{ post.format }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
+        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+        {% if post.summary %}
+        <p class="card-summary">{{ post.summary }}</p>
+        {% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>
@@ -26,9 +31,9 @@ permalink: /writing/
   <p class="section-deck">There are no posts here yet.</p>
   {% endif %}
 
-  <p class="section-deck" style="margin-top:36px"><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
+  <p class="section-deck rss-note"><a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a> — Follow Bala Research in your feed reader to get new essays, notes and annual letters as soon as they are published. No account or email address is needed.</p>
 
-  <h2 style="margin-top:56px;font-size:37px">Topics</h2>
+  <h2 class="section-subhead">Topics</h2>
   {% for topic in site.data.topics %}
     {% assign topic_post_count = topic.slug | topic_has_posts %}
     {% if topic_post_count %}
@@ -39,7 +44,7 @@ permalink: /writing/
     {% endif %}
   {% endfor %}
 
-  <h2 style="margin-top:48px;font-size:37px">Formats</h2>
+  <h2 class="section-subhead">Formats</h2>
   <div class="format-block">
     <p class="kicker">Essay</p>
     <p>Longer pieces that develop one argument from experience and research, and end with the questions I still have.</p>

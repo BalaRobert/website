@@ -3,22 +3,18 @@ layout: default
 body_class: home-page
 title: Home
 description: Robert Bala writes about software architecture, data integration and building useful software, from Kraków and the Polish countryside.
-hide_header: true
 ---
 {% assign hero = site.posts | first %}
 {% assign post_count = site.posts | size %}
 {% if hero %}
-  {% if hero.cover %}
-    {% assign hero_image = hero.cover %}
-  {% else %}
-    {% assign hero_image = 'topics/' | append: hero.topic | append: '-hero' %}
-  {% endif %}
+  {% assign hero_image = hero | post_image_base: 'hero' %}
   {% assign hero_kicker = hero.kicker | default: 'Latest essay' %}
   {% if hero.cover_alt %}
     {% assign hero_alt = hero.cover_alt %}
   {% else %}
     {% assign hero_alt = 'Illustration for ' | append: hero.title %}
   {% endif %}
+  {% assign hero_read = hero.format | read_label %}
 {% endif %}
 
 {% if post_count > 0 %}
@@ -39,10 +35,16 @@ hide_header: true
       {% endif %}
       <div class="hero-bottom">
         <p class="byline">By <a href="{{ '/about/' | relative_url }}">{{ site.author.name }}</a><span aria-hidden="true">·</span><time datetime="{{ hero.date | date_to_xmlschema }}">{{ hero.date | date: '%-d %B %Y' }}</time></p>
-        <a class="button" href="{{ hero.url | relative_url }}">Read the essay <span aria-hidden="true">→</span></a>
+        <a class="button" href="{{ hero.url | relative_url }}">{{ hero_read }} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
+</section>
+{% else %}
+{% include header.html %}
+<section class="home-empty inner">
+  <h1 class="home-title">Bala Research</h1>
+  <p class="page-deck">Ideas, architecture and notes on building useful software.</p>
 </section>
 {% endif %}
 
@@ -51,64 +53,64 @@ hide_header: true
   <a class="text-link" href="{{ '/about/' | relative_url }}">More about me <span aria-hidden="true">→</span></a>
 </section>
 
-{% assign other_posts = site.posts | offset: 1 %}
 {% assign section_limit = 3 %}
-{% assign use_essay_sections = false %}
-{% if post_count == 1 %}
-  {% assign use_essay_sections = true %}
+{% assign show_writing_section = false %}
+{% if post_count == 1 and hero.essay_sections %}
+  {% assign show_writing_section = true %}
   {% assign section_heading = 'In this essay' %}
-{% elsif post_count > 1 and post_count < 4 %}
-  {% assign section_heading = 'More writing' %}
-{% elsif post_count >= 4 %}
+{% elsif post_count > 1 %}
+  {% assign show_writing_section = true %}
   {% assign section_heading = 'More writing' %}
 {% endif %}
 
-{% if post_count > 0 %}
+{% if show_writing_section %}
 <section class="essay-section inner" aria-labelledby="essay-heading">
   <div class="section-heading">
     <h2 id="essay-heading">{{ section_heading }}</h2>
-    {% if post_count >= 4 %}
+    {% if post_count >= 2 %}
     <a class="text-link" href="{{ '/writing/' | relative_url }}">All writing <span aria-hidden="true">→</span></a>
     {% else %}
-    <a class="text-link" href="{{ hero.url | relative_url }}">Read the full essay <span aria-hidden="true">→</span></a>
+    <a class="text-link" href="{{ hero.url | relative_url }}">Read more <span aria-hidden="true">→</span></a>
     {% endif %}
   </div>
 
   {% if post_count >= 4 %}
-    {% for post in other_posts limit: section_limit %}
+    {% for post in site.posts offset: 1 limit: section_limit %}
       {% assign row_num = forloop.index | prepend: '0' | slice: -2, 2 %}
+      {% assign card_base = post | post_image_base: 'card' %}
+      {% assign row_read = post.format | read_label %}
       <article class="editorial-row">
         <div class="row-copy">
-          <p class="kicker"><span class="number">{{ row_num }}</span> {{ post.topic | topic_title }}</p>
+          <p class="kicker"><span class="number">{{ row_num }}</span><span class="kicker-label">{{ post.topic | topic_title }}</span></p>
           <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
           {% if post.summary %}<p class="row-summary">{{ post.summary }}</p>{% endif %}
-          <a class="text-link" href="{{ post.url | relative_url }}" aria-label="Read: {{ post.title | escape }}">Read this essay <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{{ post.url | relative_url }}">{{ row_read }} <span aria-hidden="true">→</span></a>
         </div>
         <a class="row-image" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          {% assign card_image = post.card_image | default: post.topic %}
-          <img src="{{ '/assets/images/topics/' | append: card_image | append: '.webp' | relative_url }}"
-            srcset="{{ '/assets/images/topics/' | append: card_image | append: '-640.webp' | relative_url }} 640w, {{ '/assets/images/topics/' | append: card_image | append: '.webp' | relative_url }} 1152w"
+          <img src="{{ '/assets/images/' | append: card_base | append: '.webp' | relative_url }}"
+            srcset="{{ '/assets/images/' | append: card_base | append: '-640.webp' | relative_url }} 640w, {{ '/assets/images/' | append: card_base | append: '.webp' | relative_url }} 1152w"
             sizes="(max-width: 700px) 100vw, 480px" width="1152" height="864" alt="" loading="lazy" decoding="async">
         </a>
       </article>
     {% endfor %}
   {% elsif post_count > 1 %}
     {% assign rows_shown = 0 %}
-    {% for post in other_posts %}
+    {% for post in site.posts offset: 1 %}
       {% if rows_shown >= section_limit %}{% break %}{% endif %}
       {% assign rows_shown = rows_shown | plus: 1 %}
       {% assign row_num = rows_shown | prepend: '0' | slice: -2, 2 %}
+      {% assign card_base = post | post_image_base: 'card' %}
+      {% assign row_read = post.format | read_label %}
       <article class="editorial-row">
         <div class="row-copy">
-          <p class="kicker"><span class="number">{{ row_num }}</span> {{ post.topic | topic_title }}</p>
+          <p class="kicker"><span class="number">{{ row_num }}</span><span class="kicker-label">{{ post.topic | topic_title }}</span></p>
           <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
           {% if post.summary %}<p class="row-summary">{{ post.summary }}</p>{% endif %}
-          <a class="text-link" href="{{ post.url | relative_url }}">Read this essay <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{{ post.url | relative_url }}">{{ row_read }} <span aria-hidden="true">→</span></a>
         </div>
         <a class="row-image" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true">
-          {% assign card_image = post.card_image | default: post.topic %}
-          <img src="{{ '/assets/images/topics/' | append: card_image | append: '.webp' | relative_url }}"
-            srcset="{{ '/assets/images/topics/' | append: card_image | append: '-640.webp' | relative_url }} 640w, {{ '/assets/images/topics/' | append: card_image | append: '.webp' | relative_url }} 1152w"
+          <img src="{{ '/assets/images/' | append: card_base | append: '.webp' | relative_url }}"
+            srcset="{{ '/assets/images/' | append: card_base | append: '-640.webp' | relative_url }} 640w, {{ '/assets/images/' | append: card_base | append: '.webp' | relative_url }} 1152w"
             sizes="(max-width: 700px) 100vw, 480px" width="1152" height="864" alt="" loading="lazy" decoding="async">
         </a>
       </article>
@@ -123,7 +125,7 @@ hide_header: true
             <p class="kicker"><span class="number">{{ row_num }}</span></p>
             <h3><a href="{{ hero.url | relative_url }}#{{ section.id }}">{{ section.title }}</a></h3>
             <p class="row-summary">{{ section.summary }}</p>
-            <a class="text-link" href="{{ hero.url | relative_url }}#{{ section.id }}" aria-label="Read: {{ section.title | escape }}">Read this section <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="{{ hero.url | relative_url }}#{{ section.id }}">Read more <span aria-hidden="true">→</span></a>
           </div>
           <a class="row-image" href="{{ hero.url | relative_url }}#{{ section.id }}" tabindex="-1" aria-hidden="true">
             <img src="{{ '/assets/images/' | append: section.image | append: '.webp' | relative_url }}"
@@ -133,7 +135,7 @@ hide_header: true
         </article>
       {% endfor %}
     {% endif %}
-  {% elsif hero.essay_sections %}
+  {% else %}
     {% for section in hero.essay_sections limit: section_limit %}
       {% assign row_num = forloop.index | prepend: '0' | slice: -2, 2 %}
       <article class="editorial-row">
@@ -141,7 +143,7 @@ hide_header: true
           <p class="kicker"><span class="number">{{ row_num }}</span></p>
           <h3><a href="{{ hero.url | relative_url }}#{{ section.id }}">{{ section.title }}</a></h3>
           <p class="row-summary">{{ section.summary }}</p>
-          <a class="text-link" href="{{ hero.url | relative_url }}#{{ section.id }}" aria-label="Read: {{ section.title | escape }}">Read this section <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{{ hero.url | relative_url }}#{{ section.id }}">Read more <span aria-hidden="true">→</span></a>
         </div>
         <a class="row-image" href="{{ hero.url | relative_url }}#{{ section.id }}" tabindex="-1" aria-hidden="true">
           <img src="{{ '/assets/images/' | append: section.image | append: '.webp' | relative_url }}"
@@ -152,7 +154,7 @@ hide_header: true
     {% endfor %}
   {% endif %}
 </section>
-{% else %}
+{% elsif post_count == 0 %}
 <section class="essay-section inner" aria-labelledby="essay-heading">
   <h2 id="essay-heading">Writing</h2>
   <p class="section-deck">No posts have been published yet. You can read about the <a href="{{ '/projects/' | relative_url }}">projects I'm working on</a> or <a href="{{ '/about/' | relative_url }}">learn more about me</a>.</p>

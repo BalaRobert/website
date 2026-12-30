@@ -3,9 +3,7 @@
 module Jekyll
   module PostTopicFilter
     def posts_for_topic(slug)
-      return [] if slug.nil? || slug.to_s.empty?
-
-      @context.registers[:site].collections["posts"].docs.select { |post| post.data["topic"] == slug.to_s }
+      Jekyll::PublishedPosts.for_topic(@context.registers[:site], slug)
     end
 
     def topic_has_posts(slug)

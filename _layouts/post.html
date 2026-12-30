@@ -3,13 +3,7 @@ layout: default
 body_class: post-page
 ---
 {% assign contact_email = site.contact_email | default: "" | strip %}
-{% if page.cover %}
-  {% assign cover_base = page.cover %}
-{% elsif page.topic %}
-  {% assign cover_base = 'topics/' | append: page.topic | append: '-hero' %}
-{% else %}
-  {% assign cover_base = 'article-cover' %}
-{% endif %}
+{% assign cover_base = page | post_image_base: 'cover' %}
 {% if page.cover_alt %}
   {% assign cover_alt = page.cover_alt %}
 {% else %}
@@ -47,6 +41,7 @@ body_class: post-page
 
   <div class="article-layout">
     {% toc %}
+    {% if toc_items.size > 0 %}
     <aside class="toc-desktop">
       <nav aria-label="In this essay">
         <p class="kicker">In this essay</p>
@@ -57,7 +52,9 @@ body_class: post-page
         </ol>
       </nav>
     </aside>
-    <div class="article-main">
+    {% endif %}
+    <div class="article-main{% unless toc_items.size > 0 %} article-main--full{% endunless %}">
+      {% if toc_items.size > 0 %}
       <details class="toc-mobile">
         <summary>In this essay</summary>
         <nav aria-label="In this essay">
@@ -68,6 +65,7 @@ body_class: post-page
           </ol>
         </nav>
       </details>
+      {% endif %}
 
       {% if page.draft or page.sample %}
       <p class="notice notice-draft" role="status">Sample draft for private review. Not for publication.</p>

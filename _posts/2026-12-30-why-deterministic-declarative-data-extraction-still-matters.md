@@ -7,6 +7,7 @@ format: Essay
 description: "Language models make it easy to extract data from unfamiliar pages. For recurring jobs, I still want explicit rules I can read, test and rerun."
 summary: "Language models make it easy to extract data from unfamiliar pages. For jobs that run again and again, I still want explicit rules that I can read, test and rerun."
 kicker: Rules over guesswork
+hero: hero
 cover: article-cover
 cover_alt: Scattered paper pieces pass through three amber frames and become an orderly table.
 pull_quote: A visible error would have been annoying. A silent change is worse, because incorrect data can look just like correct data.

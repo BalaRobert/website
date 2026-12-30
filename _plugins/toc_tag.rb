@@ -1,17 +1,25 @@
 # frozen_string_literal: true
 
+require "nokogiri"
+
 module Jekyll
   class TocBlock < Liquid::Block
     def render(context)
+      site = context.registers[:site]
       page = context.registers[:page]
-      raw = page["content"].to_s
+      markdown = page.is_a?(Jekyll::Convertible) ? page.content.to_s : page["content"].to_s
       items = []
-      raw.each_line do |line|
-        next unless line.match?(/\A##\s+/)
+      unless markdown.strip.empty?
+        converter = site.find_converter_instance(Jekyll::Converters::Markdown)
+        html = converter.convert(markdown)
+        doc = Nokogiri::HTML.fragment(html)
+        doc.css("h2[id]").each do |heading|
+          anchor = heading["id"].to_s
+          next if anchor.empty?
 
-        title = line.sub(/\A##\s+/, "").strip
-        anchor = Jekyll::Utils.slugify(title, mode: "pretty", cased: false)
-        items << { "title" => title, "anchor" => anchor }
+          title = heading.text.gsub(/\s+/, " ").strip
+          items << { "title" => title, "anchor" => anchor }
+        end
       end
       context.stack do
         context["toc_items"] = items

@@ -9,7 +9,7 @@ module Jekyll
         topic = page.data["topic"]
         next if topic.nil? || topic.to_s.empty?
 
-        has_posts = site.collections["posts"].docs.any? { |post| post.data["topic"] == topic }
+        has_posts = Jekyll::PublishedPosts.for_topic(site, topic).any?
         unless has_posts
           page.data["sitemap"] = false
           page.data["robots"] = "noindex, follow"
