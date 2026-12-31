@@ -91,6 +91,21 @@
       },
       "inLanguage": "en"
     }
+    {% elsif page.url == '/about/' %}
+    ,{
+      "@type": "ProfilePage",
+      "@id": "{{ '/about/' | absolute_url }}#webpage",
+      "url": {{ '/about/' | absolute_url | jsonify }},
+      "name": {{ page.title | jsonify }},
+      "description": {{ page_description | jsonify }},
+      "isPartOf": {
+        "@id": "{{ '/' | absolute_url }}#website"
+      },
+      "mainEntity": {
+        "@id": "{{ '/' | absolute_url }}#robert-bala"
+      },
+      "inLanguage": "en"
+    }
     {% endif %}
   ]
 }

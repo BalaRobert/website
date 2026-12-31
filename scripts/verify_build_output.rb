@@ -3,6 +3,8 @@
 
 require "nokogiri"
 require "uri"
+require "json"
+require "yaml"
 
 SITE_ORIGIN = "https://balaresearch.com"
 SITE_HOST = "balaresearch.com"
@@ -89,6 +91,61 @@ def check_robots(rel, text, errors)
   end
 end
 
+AUTHOR_ID = "https://balaresearch.com/#robert-bala"
+DATA_DIR = File.expand_path("../_data", __dir__)
+SOCIAL_PROFILES = YAML.safe_load(File.read(File.join(DATA_DIR, "social.yml"))).map { |link| link.fetch("url") }
+EXPECTED_PROFILES = SOCIAL_PROFILES
+
+def walk_json(value, &block)
+  if value.is_a?(Hash)
+    yield value
+    value.each_value { |v| walk_json(v, &block) }
+  elsif value.is_a?(Array)
+    value.each { |v| walk_json(v, &block) }
+  end
+end
+
+def check_author_structured_data(rel, html, errors)
+  return if rel.match?(%r{\Agoogle[^/]*\.html\z}i)
+
+  doc = Nokogiri::HTML(html)
+  scripts = doc.css('script[type="application/ld+json"]')
+  return if rel == "404.html" && scripts.empty?
+
+  people = []
+  pages = []
+  scripts.each do |script|
+    begin
+      data = JSON.parse(script.text)
+      walk_json(data) do |node|
+        people << node if node["@type"] == "Person"
+        pages << node if node["@type"] == "ProfilePage"
+      end
+    rescue JSON::ParserError => e
+      errors << "#{rel}: invalid JSON-LD: #{e.message}"
+    end
+  end
+
+  unless people.size == 1
+    errors << "#{rel}: expected exactly 1 Person, found #{people.size}"
+    return
+  end
+  person = people.first
+  errors << "#{rel}: unexpected Person @id #{person['@id'].inspect}" unless person["@id"] == AUTHOR_ID
+  errors << "#{rel}: unexpected Person sameAs #{person['sameAs'].inspect}" unless person["sameAs"] == EXPECTED_PROFILES
+  Array(person["sameAs"]).each do |url|
+    errors << "#{rel}: sameAs must not link to windyfarm.pl (#{url.inspect})" if url.to_s.include?("windyfarm.pl")
+  end
+  unless EXPECTED_PROFILES.uniq == EXPECTED_PROFILES
+    errors << "#{rel}: duplicate author profiles"
+  end
+  if rel == "about/index.html"
+    unless pages.size == 1 && pages.first["mainEntity"] == { "@id" => AUTHOR_ID }
+      errors << "#{rel}: expected ProfilePage for #{AUTHOR_ID}"
+    end
+  end
+end
+
 dirs.each do |dir|
   unless Dir.exist?(dir)
     errors << "Missing build directory: #{dir}"
@@ -113,6 +170,7 @@ dirs.each do |dir|
       html = File.read(path, encoding: "UTF-8")
       check_head_urls(rel, html, errors)
       check_site_header(rel, html, errors)
+      check_author_structured_data(rel, html, errors)
     when ".xml"
       xml = File.read(path, encoding: "UTF-8")
       case File.basename(path)
