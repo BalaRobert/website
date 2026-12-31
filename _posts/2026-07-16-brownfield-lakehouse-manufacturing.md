@@ -89,5 +89,3 @@ Next: why building current state is expensive, and why the cloud should read dat
 <p>Bronze is easy. Silver MERGE is the bill for current state, and Azure should consume it, not rebuild it.</p>
 <p><a href="/writing/2026/why-silver-is-hard/">Read essay</a></p>
 </div>
-
-Next: [The Data Platform Starts Before the Database](/writing/2026/data-platform-starts-before-the-database/), on designing a data foundation for disconnected devices and independent applications.

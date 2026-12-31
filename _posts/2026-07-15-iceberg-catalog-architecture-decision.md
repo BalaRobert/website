@@ -104,5 +104,3 @@ $ cloud-tables list production --output count
 My role is to keep production planning, warehouse supervision, and financial reporting continuous while the organisation moves from batch-first ingestion toward event-driven serving, without a big-bang cutover that factory leadership would rightly reject.
 
 The next essays in this series cover what that move looks like in practice: first [brownfield reality](/writing/2026/brownfield-lakehouse-manufacturing/) when you cannot turn off the overnight load, then [why silver is the hard part](/writing/2026/why-silver-is-hard/): MERGE cost, delay-after-T0 metrics, and treating the cloud as a consumer of state rather than a second materialization factory.
-
-Next: [The Data Platform Starts Before the Database](/writing/2026/data-platform-starts-before-the-database/), on designing a data foundation for disconnected devices and independent applications.
