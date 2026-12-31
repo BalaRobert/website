@@ -94,7 +94,7 @@ end
 AUTHOR_ID = "https://balaresearch.com/#robert-bala"
 DATA_DIR = File.expand_path("../_data", __dir__)
 SOCIAL_PROFILES = YAML.safe_load(File.read(File.join(DATA_DIR, "social.yml"))).map { |link| link.fetch("url") }
-EXPECTED_PROFILES = SOCIAL_PROFILES + (YAML.safe_load(File.read(File.join(DATA_DIR, "author_profiles.yml"))) || [])
+EXPECTED_PROFILES = SOCIAL_PROFILES
 
 def walk_json(value, &block)
   if value.is_a?(Hash)
@@ -133,6 +133,9 @@ def check_author_structured_data(rel, html, errors)
   person = people.first
   errors << "#{rel}: unexpected Person @id #{person['@id'].inspect}" unless person["@id"] == AUTHOR_ID
   errors << "#{rel}: unexpected Person sameAs #{person['sameAs'].inspect}" unless person["sameAs"] == EXPECTED_PROFILES
+  Array(person["sameAs"]).each do |url|
+    errors << "#{rel}: sameAs must not link to windyfarm.pl (#{url.inspect})" if url.to_s.include?("windyfarm.pl")
+  end
   unless EXPECTED_PROFILES.uniq == EXPECTED_PROFILES
     errors << "#{rel}: duplicate author profiles"
   end
