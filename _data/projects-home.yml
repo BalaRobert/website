@@ -1,0 +1,23 @@
+- title: WebHarvest
+  anchor: webharvest
+  label: Open source
+  image: webharvest
+  summary: An open-source Java framework for web scraping and data extraction through XML workflows. I now lead its renewed development.
+
+- title: Windy Farm
+  anchor: windy-farm
+  label: Family farm
+  image: windyfarm
+  summary: A family farm in Poland's Pogórze region, and a local-first iOS app I'm building around everyday needs there.
+
+- title: FinanceFlow
+  anchor: financeflow
+  label: Personal project
+  image: financeflow
+  summary: A personal software project for managing household finances on Mac and iOS.
+
+- title: Bill Capture
+  anchor: bill-capture
+  label: iOS app
+  image: billcapture
+  summary: An offline-first iOS app for scanning and archiving receipts and bills.

@@ -1,0 +1,11 @@
+_site/
+_site_production/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+vendor/
+.bundle/
+*.gem
+node_modules/
+package.json
+package-lock.json

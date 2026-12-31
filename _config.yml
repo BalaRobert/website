@@ -1,0 +1,47 @@
+title: Bala Research
+description: "Bala Research by Robert Bala: notes on data platforms, integration and systems, and on when they are worth building."
+lang: en
+url: https://balaresearch.com
+baseurl: ""
+
+css_version: "20261231a"
+
+author:
+  name: Robert Bala
+
+# Optional public contact email. Leave empty to hide it everywhere.
+contact_email: "hello@balaresearch.com"
+
+permalink: pretty
+
+markdown: kramdown
+kramdown:
+  input: GFM
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+
+feed:
+  path: feed.xml
+  description: "Bala Research by Robert Bala: essays, notes and annual letters on ideas, architecture and building useful software."
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .bundle
+  - .github
+  - scripts
+  - package.json
+  - package-lock.json
+  - node_modules
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      permalink: /writing/:year/:title/
