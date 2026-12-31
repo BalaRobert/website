@@ -20,7 +20,7 @@ series:
   total: 3
 ---
 
-*As Chief IT Architect, I design enterprise data platforms where factory operations cannot wait for the cloud. This essay is the first in a short series on hybrid lakehouse decisions in manufacturing: architecture under real constraints.*
+*As a chief IT architect, I design enterprise data platforms where factory operations cannot wait for the cloud. This essay is the first in a short series on hybrid lakehouse decisions in manufacturing: architecture under real constraints.*
 
 ## The problem is not the table format
 
@@ -76,24 +76,25 @@ The matrix above is how I frame the conversation with CIO and plant leadership: 
 
 ## What this looks like in operation
 
-A healthy hybrid deployment exposes the catalog as an API: engines request scoped credentials rather than sharing long-lived secrets. Local queries against Iceberg-served DLV views should sit comfortably under half-second to low-second p95 for operational dashboards. Cloud tables may number in the hundreds for enterprise BI; that path can remain authoritative for finance consolidation while incubation proceeds on-stream.
+A healthy hybrid deployment exposes the catalog as an API: engines request scoped credentials rather than sharing long-lived secrets. Local queries against the shared views should return within a second or two for operational dashboards. Cloud tables can continue to serve enterprise reporting while the new path is tested.
 
 <figure class="essay-figure essay-terminal" markdown="1">
-<figcaption class="essay-terminal-title">platform@hybrid-lakehouse: catalog and latency check</figcaption>
+<figcaption class="essay-terminal-title">Illustrative: catalog lookup and latency check</figcaption>
 {% raw %}
 ```text
-$ curl -s https://catalog.local/api/2.1/unity-catalog/tables/ops.production_orders
-[OK] format=iceberg  engine=trino  policy=shift_read_only
+$ # example only (generic names)
+$ catalog tables describe orders --catalog=local_lake
+[OK] format=iceberg  engine=trino  policy=read_only
 
-$ trino --execute "SELECT approx_percentile(query_latency_ms, 0.95) FROM system.runtime.queries WHERE catalog='iceberg'"
- p95_latency_ms
-----------------
-            380
-[OK] within ops SLA target under 500ms
+$ trino --execute "SELECT approx_percentile(latency_ms, 0.95) FROM system.runtime.queries WHERE catalog='local_lake'"
+ p95_ms
+--------
+   ~400
+[OK] within target for ops dashboards (under ~1s)
 
-$ databricks tables list analytics.production --output json | jq 'length'
-327
-[WARN] cloud path remains authoritative for enterprise BI during incubation
+$ cloud-tables list production --output count
+~300
+[WARN] enterprise BI may stay on the cloud path during incubation
 ```
 {% endraw %}
 </figure>
@@ -102,4 +103,4 @@ $ databricks tables list analytics.production --output json | jq 'length'
 
 My role is to keep production planning, warehouse supervision, and financial reporting continuous while the organisation moves from batch-first ingestion toward event-driven serving, without a big-bang cutover that factory leadership would rightly reject.
 
-The next essays in this series cover what that move looks like in practice: first [brownfield reality](/writing/2026/brownfield-lakehouse-manufacturing/) (hundreds of tables still on nightly batch, Delta consumers in the cloud, PostgreSQL feeding legacy SSRS, CDC incubating in parallel), then [why silver is the hard part](/writing/2026/why-silver-is-hard/): MERGE cost, delay-after-T0 metrics, and treating Azure as a consumer of state rather than a second materialization factory.
+The next essays in this series cover what that move looks like in practice: first [brownfield reality](/writing/2026/brownfield-lakehouse-manufacturing/) when you cannot turn off the overnight load, then [why silver is the hard part](/writing/2026/why-silver-is-hard/): MERGE cost, delay-after-T0 metrics, and treating the cloud as a consumer of state rather than a second materialization factory.

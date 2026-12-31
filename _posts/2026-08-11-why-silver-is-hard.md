@@ -24,7 +24,7 @@ We thought the hard part was getting CDC into the lake.
 
 It wasn't.
 
-Oracle changes were landing in Kafka. Bronze Iceberg on MinIO was catching up almost immediately. The pipeline was alive, the events were there, and the lake was doing exactly what we expected it to do.
+Changes from the ERP were arriving in the event stream, and the raw layer of the local lake was catching up almost immediately. The pipeline was alive, the events were there, and the lake was doing exactly what we expected it to do.
 
 And yet people were still waiting for the table.
 
@@ -36,38 +36,9 @@ This one sits between those two: current state, silver materialization, differen
 
 The environment is not unusual for manufacturing, but it is awkward enough to expose the gaps between architecture diagrams and production.
 
-We run an IFS Oracle CDC platform on-prem:
+We capture changes from our ERP database and send them through an event stream into a local lake. Raw changes are stored first, scheduled jobs build the current state, and reporting tables use that state. Some reports read the data locally, while cloud analytics reads the prepared current state.
 
-<div class="essay-table-scroll" markdown="1">
-
-<p class="essay-block-title">PLATFORM PIECES</p>
-
-| | | |
-|---|---|---|
-| **SOURCE** | Oracle IFS (ERP) | Large mutable entity tables |
-| **CAPTURE** | Debezium Oracle CDC | Change log, not reports |
-| **TRANSPORT** | Kafka | Transport only, not serving |
-| **LAKE** | Iceberg on MinIO | S3-compatible + Hive Metastore |
-| **BRONZE** | Append-only CDC events | Topic-on-disk |
-| **SILVER** | Spark/dbt \*\_dedup MERGE | Current-state tables |
-| **GOLD** | Sensor-driven marts | SSRS ops; decoupled from Azure R&D |
-
-</div>
-There are also three deliberately different tracks:
-
-<div class="essay-table-scroll" markdown="1">
-
-<p class="essay-block-title">NAMED TRACKS</p>
-
-| | | |
-|---|---|---|
-| **TRACK A** | Kafka → JDBC → PostgreSQL | Near-RT reports; not Databricks |
-| **TRACK B** | Kafka → Iceberg bronze → silver/gold | Lake SoT for SSRS |
-| **TOR C** | Azure Databricks / UC | Databricks consumer path |
-| **TRACK C (ADR)** | Older Spark streaming → PG | Naming trap, not Databricks |
-
-</div>
-A naming trap before we go further. In our docs, *Tor C* means the Databricks consumer path. *Track C* is an older ADR about Spark streaming into PostgreSQL, not Databricks. Do not conflate them.
+We had three paths. The first wrote changes directly to a local reporting database. The second built current state in the local lake. The third gave cloud analytics access to that prepared state. An earlier design document used the name of the third path for something different, so we had to be careful with shorthand in meetings.
 
 The distinction matters because these tracks do not pay the same price for freshness.
 
@@ -83,7 +54,7 @@ Debezium + Kafka is a good change log. Lakehouse medallion language is useful. A
 
 None of that changes the uncomfortable bit.
 
-Bronze is a log. It tells you what changed. It does not tell you what the current Oracle row looks like.
+Bronze is a log. It tells you what changed. It does not tell you what the current ERP row looks like.
 
 That sounds obvious. It becomes considerably less obvious when someone looks at a bronze table that is effectively caught up and asks:
 
@@ -97,15 +68,13 @@ The first idea was obvious:
 
 > Let's just read Iceberg from Databricks.
 
-Protocol support exists. The storage credential story is where things become less exciting.
+Protocol support exists. Turning that into a routine integration took more work than the diagram suggested.
 
-MinIO is not AWS S3. The data plane still has to work. We have a VPN between the environments. And once you start scanning uncompacted CDC micro-files from Azure, the fact that something is technically readable becomes much less interesting than how long it takes to read it.
+The file format was readable, but the cloud still needed permission to read the local storage. We also considered copying the lake files to cloud storage. That would have given us another copy to maintain, and it still meant moving many small files between environments.
 
 So:
 
-> Fine. Let's rclone the lake to ADLS.
-
-Now we have micro-files crossing a VPN and another copy of the data.
+> Fine. Let's copy the lake to cloud storage.
 
 That solves a different problem.
 
@@ -121,7 +90,7 @@ Then we tried something much less ambitious:
 
 > What about Trino JDBC from a Databricks notebook?
 
-That actually worked as an interim solution. A ~9.2M-row `count` took ~3.2 seconds: useful, and incomplete. There was no durable Unity Catalog table.
+We then tried querying the local data through the existing query engine. A count on a table with several million rows returned in a few seconds. It was useful as an interim solution, but the cloud catalog still had no table of its own.
 
 And somewhere along the way the Azure question became almost secondary:
 
@@ -131,9 +100,9 @@ This is where engine tourism begins.
 
 ## The expensive middle
 
-Our pilot Spark/dbt silver MERGE fleet routinely takes around 29–31 minutes of wall-clock time per hourly run. That number sounds terrible until you look at what it actually means.
+Our pilot job rebuilt current state once an hour and usually ran for about half an hour. That number sounds terrible until you look at what it actually means.
 
-The delay between a change event reaching bronze and the corresponding current state appearing in silver is usually much smaller, around 0–12 minutes for many tables, with light tables often around 0–2 minutes. Those are different metrics. A 30-minute job does not mean every row is 30 minutes stale.
+For many tables, a change reached the current state within a few minutes, though some took longer. Those are different metrics. A long-running job does not mean every row is equally stale.
 
 The important question is not:
 
@@ -149,21 +118,21 @@ That distinction matters because a quiet table can look stale forever if you mea
 
 <div class="essay-table-scroll" markdown="1">
 
-<p class="essay-block-title">LIVE-ISH FACTS (2026 PILOT)</p>
+<p class="essay-block-title">PILOT SNAPSHOT (ROUNDED)</p>
 
 | | |
 |---|---|
-| **Kafka → bronze** | Delay after T0 ≈ 0 |
-| **Silver MERGE fleet** | ~29–31 min wall-clock |
-| **Silver vs bronze** | 0–12 min after T0 |
-| **Track A PG vs silver** | ~9–12 min ahead |
-| **Hot tables in the fat fleet** | p50 can spike to 100–160 min |
-| **Split-out hot table** | ~3–4 min bronze → silver |
+| **Event stream to bronze** | Delay after T0 ~ 0 |
+| **Silver MERGE fleet** | ~30 min wall-clock (hourly schedule) |
+| **Bronze to silver** | Minutes for many tables |
+| **Fast local path vs silver** | Fast path often ~10 min ahead |
+| **Busy tables sharing one job** | Can fall behind by 1-3 hours |
+| **Dedicated job for one hot table** | ~3-4 min bronze to silver |
 
 </div>
-One table, `inventory_part_char`, was pulled out of the fat fleet and given a dedicated run. Its bronze-to-silver delay dropped to roughly 3–4 minutes.
+One frequently updated inventory table was given its own run, and changes to it started appearing in the current state within a few minutes.
 
-That was a useful result, not because Spark suddenly became faster, but because we stopped treating every table as if it deserved the same SLA. The silver problem was starting to look less like a SQL problem and more like an operations problem: how do you keep a batch state factory honest when hundreds of tables are sharing it?
+That was a useful result. We stopped treating every table as if it deserved the same SLA. The silver problem was starting to look less like a SQL problem and more like an operations problem: how do you keep a batch state factory honest when hundreds of tables are sharing it?
 
 ## Why Track A is faster
 
@@ -172,44 +141,44 @@ There is a simple mechanical difference between the two paths.
 <figure class="essay-figure essay-ascii essay-ascii--fit" markdown="1">
 {% raw %}
 ```text
-Track A:  Kafka event ──► JDBC Sink ──► UPSERT row in PG
-                                          (at ingest)
+Fast path:  change event -> write current row to reporting database
+              (at ingest)
 
-Track B:  Kafka event ──► Iceberg APPEND
+Lake path:  change event -> append to raw storage
                               (bronze)
 
-                         …wait for cron…
+                         ...wait for cron...
 
-                         ──► Spark/dbt MERGE
+                         -> scheduled MERGE
                               (silver)
 ```
 {% endraw %}
-<figcaption>Track A builds current state at ingest; Track B builds it later</figcaption>
+<figcaption>Fast path builds current state at ingest; the lake path builds it later</figcaption>
 </figure>
 
-Track A builds current state at ingest. Track B records the event at ingest and builds current state later.
+The fast path builds current state at ingest. The lake path records the event at ingest and builds current state later.
 
 People sometimes describe this as:
 
 > PostgreSQL is faster than Iceberg.
 
-That is the wrong framing. The difference is not primarily the database. It is when we choose to pay for state.
+That is the wrong framing. The difference is when we choose to pay for state.
 
-With Track A, one change becomes one upsert by primary key. With Track B, a bronze window becomes a MERGE over many keys. Track A has a continuously running JDBC sink. Track B has a Spark job that has to start, scan, merge, commit, and then do it again.
+With the fast path, one change becomes one upsert by primary key. With the lake path, a bronze window becomes a MERGE over many keys. The fast path has a continuously running JDBC sink. The lake path has a Spark job that has to start, scan, merge, commit, and then do it again.
 
 The model is actually the same.
 
-Track A tables are current-state heaps, roughly SCD1 plus soft-delete: INSERT/UPDATE upsert by PK; an Oracle DELETE leaves the row with `__deleted = true`; history remains in Kafka / Iceberg.
+Fast-path tables are current-state heaps, roughly SCD1 plus soft-delete: INSERT/UPDATE upsert by PK; a DELETE in the source leaves the row with `__deleted = true`; history remains in the event stream and raw storage.
 
 SCD1 is not why this is faster. SCD1 is why continuous upsert is a sane model here.
 
-Could Track B do the same? Conceptually, yes. Our silver `*_dedup` tables are already current state. Mechanically, not with the Connect stack we have: state-at-write in the Iceberg sink was not available in the way we needed it, so downstream dedup stayed mandatory.
+Could the lake path do the same? Conceptually, yes. Our current-state tables could have served the same reads. The connector we used could not write current state in the way we needed, so downstream dedup stayed mandatory.
 
 That leaves a few possible paths:
 
 <div class="essay-table-scroll" markdown="1">
 
-<p class="essay-block-title">PATHS TOWARD TRACK A FRESHNESS</p>
+<p class="essay-block-title">PATHS TOWARD FAST-PATH FRESHNESS</p>
 
 | | |
 |---|---|
@@ -217,7 +186,7 @@ That leaves a few possible paths:
 | **B** | Continuous micro-batch MERGE |
 | **C** | Flink / Paimon upsert tables |
 | **D** | True Iceberg Connect upsert + deletion vectors |
-| **E: RECOMMENDED** | Near-RT on Track A; lake as log + batch |
+| **E: RECOMMENDED** | Near-RT on fast path; lake as log + batch |
 
 </div>
 The last one is less exciting than introducing another engine. It is also much easier to operate.
@@ -235,8 +204,8 @@ Once you look at the architecture this way, the layers stop being fashionable na
 | **BRONZE** | Durable change log |
 | **SILVER** | Materialized current state |
 | **GOLD** | Joins, marts, report shapes |
-| **TRACK A** | Low-latency SCD1 mirrors |
-| **TRACK C** | Consumer of already-materialized state |
+| **FAST PATH** | Low-latency SCD1 mirrors |
+| **CLOUD PATH** | Consumer of already-materialized state |
 
 </div>
 You cannot honestly claim to materialize useful gold views straight from an event stream without holding the necessary dimension state somewhere. You need the initial load. You need continuous upsert or MERGE. Or you accept wrong answers for quiet keys forever.
@@ -249,7 +218,7 @@ That was another useful realization: there is no engine that magically removes t
 
 We did what most architecture teams eventually do: we looked at engines.
 
-In 2026-04 we ran an OLAP/CDC sink bake-off. StarRocks won on paper. In 2026-05 we rejected it under a zero-new-platform principle. In 2026-08 we re-checked, and the verdict was unchanged for our constraints. The re-check still rejected StarRocks under zero-new-platform. A 2026-08-11 Azure port probe also showed Sharing/StarRocks-class endpoints unreachable while HMS/MinIO controls were fine: another reason not to bet Tor C on a new OLAP logo.
+Earlier this year we compared several analytical engines. One looked best on paper, but we chose not to introduce another platform. We reviewed that decision later and reached the same conclusion. Checking whether a service could see the catalog was not enough. We also had to check that the chosen integration could read the data itself.
 
 <div class="essay-table-scroll" markdown="1">
 
@@ -257,8 +226,8 @@ In 2026-04 we ran an OLAP/CDC sink bake-off. StarRocks won on paper. In 2026-05 
 
 | | | |
 |---|---|---|
-| **STARROCKS** | Best classical fit | Rejected: ops + new platform |
-| **APACHE DORIS** | Similar to StarRocks | No decisive win |
+| **STARROCKS** | Strong classical fit | Rejected: ops + new platform |
+| **APACHE DORIS** | Similar class | No decisive win |
 | **CLICKHOUSE** | Weak default for entities | ReplacingMergeTree + FINAL pain |
 | **APACHE PINOT** | Upsert exists | PK metadata OOM risk at scale |
 | **APACHE DRUID** | Wrong use case | Time-series rollup ≠ PK mirror |
@@ -271,76 +240,49 @@ Asking which OLAP engine removes silver is a little like asking which database r
 
 So engine tourism was useful. It showed us that the problem was not waiting for the right logo.
 
-## And then there is Tor C
+## And then there is the cloud consumer path
 
-Databricks is still a real requirement. But the simplest-looking path is not necessarily the simplest path to operate. The constraints are fairly concrete:
+Databricks is still a real requirement. The simplest-looking path is often harder to operate than it looks.
 
-- MinIO, not AWS S3.
-- UC credential limitations around that storage.
-- Site-to-site VPN carrying the data plane.
-- CDC micro-files that need compaction.
-- Air-gapped Spark images materializing state on Kubernetes.
-- Azure consuming the result.
+The cloud could discover the local tables, but getting access to the files was a separate problem. Reading many small files across the connection between the two environments was also slow, and we preferred to keep preparing current state in one place.
 
-Compaction is mandatory for Azure file I/O, but it is not free of risk. On 2026-08-11 a Trino `optimize(50MB)` on a silver `*_dedup` table rewrote the tip to a few large Parquet files with a corrupt primary-key column chunk (PageHeader / `uncompressed_page_size`). That broke downstream gold, and the writer was on-prem Trino OPTIMIZE, not Databricks.
+Compaction is mandatory for cloud file I/O, but it is not free of risk. During the pilot, a compaction job rewrote one current-state table and left a corrupted primary-key column. The reporting tables built from it failed. We checked the columns after compaction from then on and reverted the change automatically if the check failed.
 
-Fair rule: full column probe after OPTIMIZE (`count` on PK + peer columns); auto-rollback on failure; do not leave a blind large-file tip in place for VPN benches.
+After compaction, check the primary key and a few other columns before downstream jobs use the new files.
 
-Near-RT state lives on Tor A (Kafka → JDBC → PG) on-prem. From Azure Databricks, direct JDBC to Tor A PG timed out on 2026-08-11. The preferred bridge for near-RT and lake in one session is Trino catalogs (Iceberg joined to Tor A PostgreSQL), not a new firewall hole by default.
+Some reports needed updates within a few minutes, and those reads ran on a separate local path. For the cloud, we preferred to expose only the data needed through the existing query layer, without adding direct connections to the reporting database.
 
-This leaves a few options.
+Reading through a local query engine worked well enough for an interim solution. Copying the prepared current state to cloud storage remained our fallback. We postponed other sharing options because storage credentials and data access rules were not yet ready.
 
-<div class="essay-table-scroll" markdown="1">
+For now, we kept reading current state through the existing query layer. We would copy prepared data to the cloud if that stopped being sufficient. Rebuilding current state in the cloud stayed a small experiment.
 
-<p class="essay-block-title">TOR C OPTION RANKING</p>
-
-| | | |
-|---|---|---|
-| **Trino from Databricks notebook (C0)** | Proven interim | Prefer for product analytics: SQL next to MinIO; result set only |
-| **Tor A via Trino PG catalog (C0-pg)** | Planned | DBR → Tor A JDBC timed out; federate Tor A through Trino; do not open Azure→PG FW as default |
-| **HMS + MinIO Iceberg from DBR (C0b)** | Lab PASS | After Certum/PKIX trust fix; slower aggregates than Trino; no UC in same NONE-security session |
-| **OpenSharing / C-CRIT** | Blocked for now | Classic MinIO (no AIStor Table Sharing); Sharing ports not open from Azure; open paths today ≈ HMS + MinIO only |
-| **silver → ADLS → UC (C1)** | Fallback | When Azure must hold local bytes |
-| **Kafka → Auto Loader → AUTO CDC (C2)** | Lab only | Second silver fleet; do not scale on hope |
-| **StarRocks / egw “reuse” ports** | Dead end here | Azure probe: Sharing-class ports timed out; HMS/MinIO controls OK |
-
-</div>
-The important part is not which option wins. The important part is what we do **not** want to do:
+The important part is what we do **not** want to do:
 
 > Do not make Azure rebuild silver just because it is easier to connect to Kafka than to the existing state.
 
 That would turn one state owner into two. We would have escaped the problem by duplicating it.
-
-For Tor C, our current R&D exits are therefore fairly simple:
-
-- C0: Trino from UC notebook; keep using (proven).
-- C0-pg: Tor A as Trino catalog; next federation step (not Azure→PG JDBC).
-- C0b: HMS+MinIO; lab/prerequisite only; prefer Trino for product.
-- C-CRIT: OpenSharing; blocked until Sharing/FW or AIStor; do not pretend VPN scan is the only remaining gate.
-- C1: silver → ADLS when zero-copy stays blocked.
-- C2: one-topic Auto Loader experiment only.
 
 ## The useful automation was not another engine
 
 At some point we built a small lineage-lag probe because we needed to see what was actually happening.
 
 <figure class="essay-figure essay-terminal" markdown="1">
-<figcaption class="essay-terminal-title">platform@dual-track: lineage lag probe</figcaption>
+<figcaption class="essay-terminal-title">Example monitoring output (illustrative data)</figcaption>
 {% raw %}
 ```text
-$ kc_lineage_lag_matrix --view=propagation --sample latest
+$ lineage_lag --view=propagation --sample latest
 
-table                    bronze_after_t0  silver_after_t0  track_a_after_t0  wall_fleet
-orders_tab               0m               4m               1m                —
-inventory_part_char      0m               3m               1m                (dedicated)
-cft_cost_heavy           0m               118m             9m                (fat fleet)
+table          local fast path   current state
+orders         1 min             4 min
+inventory      1 min             3 min
+cost data      9 min             about 2 hours
 
 $ echo "job wall != row staleness"
 
 job wall != row staleness
 
-[OK] report delay after T0 — not now-MAX(source_ts)
-[WARN] hot tables in fat silver fleet skew p50 — split before buying another engine
+[OK] report delay after T0 (not wall age on quiet keys)
+[WARN] hot tables in shared silver job skew p50; split before buying another engine
 ```
 {% endraw %}
 </figure>
@@ -351,26 +293,26 @@ Silver fails as an operations problem long before it fails as a SQL problem.
 
 ## So what do we actually do?
 
-We stop looking for one silver SLA. The estate has different requirements: some tables need a few minutes; some are perfectly fine with an hourly refresh; some are rarely queried; some consumers do not need current state at all. And Azure does not need to own the state just because it happens to be the next place where someone wants to query it.
+We stop looking for one silver SLA. The estate has different requirements: some tables need a few minutes; some are perfectly fine with an hourly refresh; some are rarely queried; some consumers do not need current state at all. Azure does not need to own the state just because it happens to be the next place where someone wants to query it.
 
 The resulting matrix is deliberately boring:
 
 <div class="essay-table-scroll" markdown="1">
 
-<p class="essay-block-title">SLA → TRACK MATRIX</p>
+<p class="essay-block-title">SLA to TRACK MATRIX</p>
 
 | | | |
 |---|---|---|
-| **\< ~5–15 min** | Track A | JDBC → PG. Continuous SCD1 upsert |
-| **~15–60 min** | Track B | Silver hourly. Batch MERGE → Trino/gold |
-| **Overnight / rare** | Rare silver cron | Periodic extract |
-| **Event-level** | Bronze / Kafka / Trino on log | No current-state materialization |
-| **Azure / Databricks** | Track C | Consume silver via Trino / OpenSharing / ADLS copy |
+| **Under ~15 min** | Fast path | JDBC to reporting DB. Continuous SCD1 upsert |
+| **~15-60 min** | Lake path | Silver on a schedule. Batch MERGE to gold |
+| **Overnight / rare** | Occasional silver job | Periodic extract |
+| **Event-level** | Bronze / stream / log queries | No current-state materialization |
+| **Cloud analytics** | Consumer path | Read prepared current state (query layer or copy) |
 
 </div>
-Run A and B in parallel on purpose. Accept that the lake has a silver + cron SLA. Keep near-RT where it actually matters. Split hot tables out of the fat silver job. Measure wall-clock time and delay-after-T0 before and after. And advance Tor C independently: there is no reason to wait for silver to become perfect before proving whether Trino, OpenSharing, or an ADLS copy is the right bridge into Azure.
+Run the fast path and the lake path in parallel on purpose. Accept that the lake has a silver plus cron SLA. Keep near-RT where it actually matters. Split hot tables out of the shared silver job. Measure wall-clock time and delay-after-T0 before and after. Advance the cloud consumer path independently: there is no reason to wait for silver to become perfect before proving whether a query bridge or a cloud copy is the right fit.
 
-Build the SLA → track matrix for five or ten pilot tables. Assign each one to a lane. Change one operations decision. Measure the wall-clock delta.
+Build the SLA to track matrix for five or ten pilot tables. Assign each one to a lane. Change one operations decision. Measure the wall-clock delta.
 
 That is progress. Engine tourism is not.
 
@@ -381,13 +323,13 @@ That is progress. Engine tourism is not.
 - Do we know the silver job wall and per-table propagation delay as two different numbers?
 - Is near-RT an explicit track, or are we hoping batch MERGE becomes magic?
 - If Azure is the goal, are we asking Databricks to consume silver or rebuild it?
-- Have we tested the data plane (VPN, micro-files and compaction) rather than only the catalog API?
-- Did the “upsert” flag we flipped actually write equality deletes / deletion vectors?
+- Have we tested how long reading the actual files takes, rather than only checking the catalog?
+- Did the "upsert" flag we flipped actually write equality deletes / deletion vectors?
 - Is the proposed OLAP engine solving entity mirrors or event aggregates?
 - Are we about to add a platform we cannot operate at 3 a.m.?
-- Can we name the one table we will split from the fat silver job this month?
-- If Azure must see near-RT PG state, are we federating via Trino, or opening a firewall we do not need?
-- After OPTIMIZE/compaction, did we probe PK columns end-to-end, or only celebrate file-count reduction?
+- Can we name the one table we will split from the shared silver job this month?
+- If the cloud must see near-RT reporting state, are we federating through the query layer instead of opening extra network paths?
+- After compaction, did we probe PK columns end-to-end, or only celebrate file-count reduction?
 
 ## The part nobody tells you
 
@@ -395,11 +337,11 @@ The silver layer is not a failure of Iceberg, Spark, or Databricks, nor of the t
 
 Bronze is a log. Gold is a join over state. Azure is a geography problem wrapped around a governance problem. Near-real-time is an upsert rhythm, not a lake format.
 
-Partition the estate by SLA. Materialize state where the SLA demands it. Share silver; don't rebuild it. Measure delay after T0. Compact carefully before you cross the VPN, and probe the tip after OPTIMIZE.
+Partition the estate by SLA. Materialize state where the SLA demands it. Share silver; don't rebuild it. Measure delay after T0. Compact carefully before you hand files to a remote consumer, and probe the output after compaction.
 
-That is the article we wished we had found before the frustration peaked. It still ends with work: matrices, crons, OpenSharing PoCs, Trino notebooks.
+That is the article we wished we had found before the frustration peaked. It still ends with work: matrices, crons, sharing proofs, Trino notebooks.
 
-*Updated 2026-08-11 with Tor C network and compaction findings from the production pilot.*
+*Updated 2026-08-11 with notes on cloud access and compaction from a pilot.*
 
 ## In this series
 
@@ -415,6 +357,6 @@ Hybrid lakehouse essays: [catalog](/writing/2026/iceberg-catalog-architecture-de
 <div class="essay-series-card" markdown="1">
 <p class="essay-series-eyebrow">PART 2 · BROWNFIELD</p>
 <p class="essay-series-title"><a href="/writing/2026/brownfield-lakehouse-manufacturing/">Brownfield Lakehouse: When You Cannot Turn Off the Nightly Batch</a></p>
-<p>Three hundred tables still run on nightly batch while CDC incubates on-prem. Warehouse and finance data reach billions of rows. Chief IT Architecture in manufacturing means parallel paths: Iceberg, Delta, and PostgreSQL for legacy SSRS.</p>
+<p>Most operational tables still load overnight while change capture runs as a pilot. The warehouse and finance tables are too large for full scans, so the old and new paths run side by side.</p>
 <p><a href="/writing/2026/brownfield-lakehouse-manufacturing/">Read essay</a></p>
 </div>

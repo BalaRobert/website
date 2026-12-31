@@ -3,8 +3,8 @@ title: "Brownfield Lakehouse: When You Cannot Turn Off the Nightly Batch"
 date: 2026-07-16
 topic: systems-and-architecture
 format: Essay
-description: "Three hundred tables still run on nightly batch while CDC incubates on-prem. Warehouse and finance data reach billions of rows. Chief IT Architecture in manufacturing means parallel paths: Iceberg, Delta, and PostgreSQL for legacy SSRS."
-summary: "Three hundred tables still run on nightly batch while CDC incubates on-prem. Warehouse and finance data reach billions of rows. Chief IT Architecture in manufacturing means parallel paths: Iceberg, Delta, and PostgreSQL for legacy SSRS."
+description: "Most operational tables still load overnight while change capture runs as a pilot. The warehouse and finance tables are too large for full scans, so the old and new paths run side by side."
+summary: "Most operational tables still load overnight while change capture runs as a pilot. The warehouse and finance tables are too large for full scans, so the old and new paths run side by side."
 kicker: "Hybrid lakehouse series, part 2 of 3"
 hero: essays/brownfield-lakehouse-manufacturing/hero
 cover: essays/brownfield-lakehouse-manufacturing/cover
@@ -20,11 +20,11 @@ series:
   total: 3
 ---
 
-*Second in a series on hybrid lakehouse architecture for manufacturing. The [first essay](/writing/2026/iceberg-catalog-architecture-decision/) framed the catalog decision and production tiering. This one describes the brownfield reality behind that diagram: the constraints a Chief IT Architect cannot wish away.*
+*Second in a series on hybrid lakehouse architecture for manufacturing. The [first essay](/writing/2026/iceberg-catalog-architecture-decision/) framed the catalog decision and production tiering. This one describes the brownfield reality behind that diagram: the constraints a chief IT architect cannot wish away.*
 
 ## Scale and source domains
 
-Enterprise manufacturing ERP landscapes are not small pilots. A typical production platform loads **more than three hundred operational tables** into analytics every night. In the source database, row counts reach tens of billions across the full schema. The domains that dominate volume and operational risk are predictable:
+Enterprise manufacturing ERP landscapes are not small pilots. Manufacturing companies often copy a large number of operational tables into analytics every night, and some of those tables are too large to reload from scratch. The domains that dominate volume and operational risk are predictable:
 
 Architecture that ignores this scale produces elegant slides and painful production incidents.
 
@@ -35,9 +35,9 @@ Architecture that ignores this scale produces elegant slides and painful product
 
 ## Batch still dominates, and you cannot switch it off
 
-The production ingest path today is overwhelmingly nightly JDBC batch: hundreds of tables, a multi-hour window, landing in Delta Lake under Unity Catalog for Databricks consumers. Change Data Capture is real (often piloted on shop orders and a handful of hot tables), but it is **incubation**, not replacement.
+Today, most production data still arrives in an overnight load. Change capture runs as a pilot for orders and a few frequently changing tables. We cannot simply switch off the overnight load, because existing reports and transformation jobs depend on it, including the reports used for finance close and daily production figures.
 
-Why not cut over? Because SSRS report suites, Power BI datasets, dbt models, and years of business logic sit on the batch path. Turning it off to "simplify architecture" would stop finance close reports and production KPIs the business runs every morning. As Chief IT Architect, my mandate is **parallel operation** until consumer migration is proven.
+Why not cut over? Because years of business logic sit on the batch path. Turning it off to "simplify architecture" would stop finance close reports and production KPIs the business runs every morning. As a chief IT architect, my mandate is **parallel operation** until consumer migration is proven.
 
 <figure class="essay-figure essay-diagram">
   <a class="essay-diagram-link" href="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png"><picture><source media="(max-width: 700px)" srcset="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2-mobile.png" width="346" height="611"><img src="/assets/images/essays/brownfield-lakehouse-manufacturing/diagram-2.png" alt="Brownfield reality: three consumer paths run in parallel during incubation" width="784" height="512" style="--w:784px" decoding="async"></picture></a>
@@ -48,9 +48,9 @@ Why not cut over? Because SSRS report suites, Power BI datasets, dbt models, and
 
 Brownfield hybrid architecture is messier than a single-format diagram suggests:
 
-PostgreSQL is not a duplicate lakehouse for fun. It is a **relational serving tier** for legacy reporting that expects sub-second point queries on a hot working set. Tables in the billions of rows do not belong on that tier; they stay in Delta for cloud BI. Architecture explicitly scopes PostgreSQL to hot CDC tables; ultra-large financial and warehouse facts remain cloud-served. That scoping decision is architectural, not a performance tweak.
+We keep a small set of frequently read data in a local relational database for existing reports. Very large warehouse and finance tables stay in the lake, where analytical queries are a better fit. Which path a report uses depends on how fresh its data needs to be.
 
-Warm and cold report tiers may later route through Databricks SQL Warehouse with ODBC instead of PostgreSQL, another branch in the consumer map, governed by freshness requirements rather than technology fashion.
+Warm and cold report tiers may later route through a cloud SQL endpoint instead of the local relational store, another branch in the consumer map, governed by freshness requirements rather than technology fashion.
 
 <div class="essay-table-scroll" markdown="1">
 
@@ -58,41 +58,22 @@ Warm and cold report tiers may later route through Databricks SQL Warehouse with
 
 | | | |
 |---|---|---|
-| **TABLES IN DAILY BATCH** | 300+ | Dominant ingest today |
-| **BATCH WINDOW** | 6+ hours | Cannot suspend during incubation |
-| **WAREHOUSE AND FINANCE** | Billions of rows | Ultra-hot tables drive redo and cost |
-| **ON-PREM FORMAT** | Iceberg plus CDC | Incubating alongside legacy |
-| **CLOUD FORMAT** | Delta Lake | Existing Databricks consumers |
-| **LEGACY REPORTING** | PostgreSQL to SSRS | Adds relational branch to architecture |
-| **PG HOT TIER SCOPE** | Selected tables only | Ultra-large facts stay in Delta |
+| **DAILY LOAD** | Most operational tables | Still the main source of data |
+| **LOAD WINDOW** | Several hours overnight | Cannot suspend during incubation |
+| **WAREHOUSE AND FINANCE** | Very large facts | Drive redo and cost |
+| **ON-PREM FORMAT** | Open tables plus CDC | Incubating alongside legacy |
+| **CLOUD FORMAT** | Cloud lake tables | Existing cloud analytics consumers |
+| **EXISTING REPORTING** | Local relational serving | Continues on the old load until users migrate |
+| **LOCAL HOT TIER** | Selected tables only | Very large facts stay in the lake |
 
 </div>
 ## Incubation mechanics
 
-Initial load for high-volume tables cannot always ride the streaming bus: Oracle archive log retention and snapshot volume force **bootstrap via batch extract with SCN capture**, then CDC takes over incrementally. Supplemental logging rollout requires DBA windows. VPN or private link capacity becomes a single point of failure for the legacy cloud batch path. Every heavy hitter table needs its own ingest strategy (hash partitioning, date-range extraction, or CDC), because a full-table JDBC scan on billions of rows is last resort, not policy.
+For large tables, we load an initial copy in one batch and record a consistent starting point. Change capture then applies everything that happened after that point. Supplemental logging rollout requires DBA windows. Moving large batches between environments also depends on the capacity and availability of the connection between them, so that connection needs its own failure plan. Every heavy hitter table needs its own ingest strategy (hash partitioning, date-range extraction, or CDC), because a full-table scan on billions of rows is last resort, not policy.
 
-Delivery views (DLV) must present a **single logical surface** so consumers do not need to know whether today's row arrived via CDC, OData polling, or last night's batch. That abstraction is expensive to maintain during incubation. It is still cheaper than asking two hundred report owners to re-platform simultaneously.
+Consumers read from a common set of views, so they do not need to know whether a row arrived through change capture, an API, or last night's load. Maintaining that layer takes work, but it lets report owners migrate gradually.
 
-<figure class="essay-figure essay-terminal" markdown="1">
-<figcaption class="essay-terminal-title">platform@manufacturing-lakehouse: parallel pipelines during incubation</figcaption>
-{% raw %}
-```text
-$ kubectl get cronworkflows -n workflows 2>/dev/null | grep -E 'dbt|batch|pg'
-dbt-silver-refresh          */2 * * * *     Active
-dbt-gold-refresh            */5 * * * *     Active
-nightly-batch-extract       0 23 * * *      Active
-dlv-pg-sync                 */15 * * * *    Suspended
-
-$ trino --execute "SELECT COUNT(*) FROM iceberg.information_schema.tables WHERE table_schema='dlv'"
- 42
-[WARN] CDC plus dbt path growing — batch still feeds 300+ sibling tables
-
-$ echo "Consumers: SSRS ODBC | Trino JDBC | Databricks SQL"
-Consumers: SSRS ODBC | Trino JDBC | Databricks SQL
-[OK] three native consumption paths — architecture must tier, not unify by decree
-```
-{% endraw %}
-</figure>
+During the pilot, several processes ran side by side. The overnight load continued to serve existing reports, while change capture supplied a smaller set of tables. We left the overnight load running until the people using those reports had moved to the new data.
 
 ## Architecture as stewardship
 
@@ -100,7 +81,7 @@ Greenfield projects choose platforms. Brownfield manufacturing IT **inherits** t
 
 ## Continue the series
 
-Next: why silver materialization is the expensive middle, and how dual-track SLAs plus Tor C consumption beat a second MERGE factory in Azure.
+Next: why building current state is expensive, and why the cloud should read data that has already been prepared.
 
 <div class="essay-series-card" markdown="1">
 <p class="essay-series-eyebrow">PART 3 · SILVER</p>
