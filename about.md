@@ -1,7 +1,7 @@
 ---
 layout: page
 title: About
-description: Robert Bala writes about software architecture, data integration and useful ideas from Kraków and the Polish countryside.
+description: Robert Bala writes about data platforms, integration and systems, from Kraków and the Polish countryside.
 permalink: /about/
 page_class: about-page
 kicker: About the author

@@ -1,10 +1,10 @@
 title: Bala Research
-description: Robert Bala writes about software, systems and useful ideas on Bala Research.
+description: "Bala Research by Robert Bala: notes on data platforms, integration and systems, and on when they are worth building."
 lang: en
 url: https://balaresearch.com
 baseurl: ""
 
-css_version: "20261230d"
+css_version: "20261231a"
 
 author:
   name: Robert Bala
