@@ -34,7 +34,7 @@ This one sits between those two: current state, silver materialization, differen
 
 ## The setup
 
-The environment is not unusual for manufacturing, but it is awkward enough to expose the gaps between architecture diagrams and production.
+Manufacturing environments are often awkward enough to expose the gaps between architecture diagrams and production.
 
 We capture changes from our ERP database and send them through an event stream into a local lake. Raw changes are stored first, scheduled jobs build the current state, and reporting tables use that state. Some reports read the data locally, while cloud analytics reads the prepared current state.
 

@@ -72,7 +72,7 @@ The hybrid pattern does not eliminate complexity. It *contains* it: operations t
 | **PRODUCTION PLANNING SLA** | Local SQL serving | Shift supervisors cannot wait on cloud round-trip |
 
 </div>
-The matrix above is how I frame the conversation with CIO and plant leadership: not feature checklists, but trade-offs that survive production.
+The matrix above is how I frame the conversation with CIO and plant leadership: trade-offs that survive production, not one-page feature lists.
 
 ## What this looks like in operation
 
