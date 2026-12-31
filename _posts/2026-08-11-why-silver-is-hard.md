@@ -360,3 +360,5 @@ Hybrid lakehouse essays: [catalog](/writing/2026/iceberg-catalog-architecture-de
 <p>Most operational tables still load overnight while change capture runs as a pilot. The warehouse and finance tables are too large for full scans, so the old and new paths run side by side.</p>
 <p><a href="/writing/2026/brownfield-lakehouse-manufacturing/">Read essay</a></p>
 </div>
+
+Next: [The Data Platform Starts Before the Database](/writing/2026/data-platform-starts-before-the-database/), on designing a data foundation for disconnected devices and independent applications.
