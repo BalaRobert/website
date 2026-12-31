@@ -17,7 +17,9 @@ published: true
 
 ## It started with a data lake
 
-I initially approached this work as a private [data lake project](/writing/2026/brownfield-lakehouse-manufacturing/). The idea was to create a place where information from different applications could be stored, organized and made available for further processing.
+I initially approached this work as a private data lake project. The idea was to create a place where information from different applications could be stored, organized and made available for further processing.
+
+This project is separate from the lakehouse work in manufacturing that I described in [earlier essays](/writing/2026/brownfield-lakehouse-manufacturing/). I started it on my own initiative, and it is still at a very early stage. Some of the experience from that work carries over, but the goals and constraints here are different.
 
 We already had applications producing documents, structured records, images and other types of data. Each application had its own storage mechanisms, its own assumptions about data ownership and its own limitations when information needed to move elsewhere.
 
@@ -41,7 +43,7 @@ The infrastructure needs to accommodate these differences without requiring ever
 
 The same underlying information may have several useful representations. An original document can be accompanied by extracted text, structured metadata and an interpretation produced by an automated process. A photograph can have a thumbnail, geographic information, detected objects and a description. These representations are related, but each keeps its own role, and one should not quietly stand in for another.
 
-I would like to preserve the original material as an independent source and treat [normalization, extraction and enrichment](/writing/2026/why-silver-is-hard/) as separate operations. Each derived result should retain a reference to the exact source revision from which it was produced.
+I would like to preserve the original material as an independent source and treat normalization, extraction and enrichment as separate operations. Each derived result should retain a reference to the exact source revision from which it was produced.
 
 When data comes from multiple sources, a location estimate, an OCR confidence value and a source reliability assessment may all describe some form of uncertainty, but they do not measure the same thing. Converting them into one generic confidence score would hide information rather than make it more useful.
 
@@ -93,7 +95,7 @@ A common data infrastructure creates another risk. It is tempting to introduce s
 
 The applications should own their domain logic. The common infrastructure should provide stable ways to identify, store, describe, verify and exchange data.
 
-This distinction also matters when considering [how people and external applications access stored information](/writing/2026/iceberg-catalog-architecture-decision/). Some consumers will use native APIs. Others will need command-line tools or a language-neutral service interface. Ordinary file access through Finder, Files or Android document providers may be important as well.
+This distinction also matters when considering how people and external applications access stored information. Some consumers will use native APIs. Others will need command-line tools or a language-neutral service interface. Ordinary file access through Finder, Files or Android document providers may be important as well.
 
 These access methods should not become independent storage systems with their own competing ideas of document identity and version history. A mounted network directory can be useful for interoperability, but it should not automatically become the authority for deciding which revision is current.
 
