@@ -1,7 +1,7 @@
 ---
 layout: page
 title: About
-description: Robert Bala writes about data platforms, integration and systems, from Kraków and the Polish countryside.
+description: Robert Bala writes about software architecture, data platforms, integration, and engineering decisions.
 permalink: /about/
 page_class: about-page
 kicker: About the author
@@ -11,17 +11,15 @@ kicker: About the author
   <img src="{{ '/assets/images/robert-bala-360.jpg' | relative_url }}" alt="Robert Bala" width="360" height="360" decoding="async">
 </figure>
 
-I'm Robert Bala. I live between Kraków and the countryside in Poland, and I'm interested in how to build software, how to keep it useful and how to organize the work around it.
+I'm Robert Bala. I live between Kraków and the countryside in Poland. Most of my career has been spent building software, leading teams, and making architectural decisions that have to hold up in everyday business.
 
-In my day job I work on software architecture and on connecting systems so that data can move between them. Before that, I worked as a developer and a consultant. Outside my job, I build my own applications and work on open-source software. I value practical experience. When I consider an idea, I want to know whether it helps with a real task and whether the result will remain understandable to the people who maintain it.
+Bala Research is my personal space for essays and notes on software architecture, systems, data platforms, integration, and engineering decisions. Most of what I write grows out of practical work. When I evaluate an architecture or a new tool, I want to know whether it solves a real business problem and whether the result will stay understandable and maintainable for the people who operate it years later.
 
-I first contributed to [WebHarvest](https://webharvest.org), an open-source Java framework for web scraping and data extraction, in 2012. I later became its project admin and lead developer, and I'm now leading its renewed development. Vladimir Nikic started WebHarvest in 2006. A project with such a long history reminds me that software can outlive many of the assumptions under which it was first written.
+Today, I lead enterprise architecture and data integration for a large company. I set the long-term technical direction for company systems, guide decisions on cloud and data platforms, and oversee the integration layer connecting internal systems with external partners. Alongside that leadership work, I stay hands-on with Kubernetes, batch and streaming pipelines, and change data capture.
 
-I'm also building the other projects described [here](/projects/): the local-first app for Windy Farm, a family farm in Poland's Pogórze region; FinanceFlow, my private finance app; and Bill Capture, an offline-first archive for receipts and bills on iOS. When I work on the house, the garden, the fields and other parts of the farm, new practical needs come up, and the Windy Farm app grows out of them.
+Earlier in my career, I worked across engineering, product, and consulting leadership. I started out leading the Information Systems department at an independent service center within the Sony and Aiwa authorized service networks, while also working as a programmer and analyst. Later, at hurra.com, I led product and engineering teams building digital products while continuing to write code in Java and Python. Before my current role, I spent nearly five years at OPITZ CONSULTING Polska, moving from Senior Consultant to Consulting Manager, where I combined responsibility for the business with leading a team of consultants and developers on enterprise integration projects.
 
-## What I'm curious about
-
-I'm interested in how to make data useful without making systems unnecessarily complicated, and in how applications can keep working when the network is unavailable. I'm also curious about how people can organize their work with AI agents while keeping clear responsibility for decisions. Bala Research is where I put these thoughts in writing, including ideas that are still only sketches.
+Outside my day job, I still enjoy building things. I am Project Admin and Lead Developer of [WebHarvest](https://webharvest.org/), an open-source Java framework for web scraping and data extraction that Vladimir Nikic started in 2006. I first contributed in 2012 and am now leading its modernization. I also build my own applications, which you can see on the [projects page](/projects/).
 
 ## A note about what you read here
 
