@@ -7,6 +7,10 @@ page_class: about-page
 kicker: About the author
 ---
 
+<figure class="about-portrait">
+  <img src="{{ '/assets/images/robert-bala-360.jpg' | relative_url }}" alt="Robert Bala" width="360" height="360" decoding="async">
+</figure>
+
 I'm Robert Bala. I live between Kraków and the countryside in Poland, and I'm interested in how to build software, how to keep it useful and how to organize the work around it.
 
 In my day job I work on software architecture and on connecting systems so that data can move between them. Before that, I worked as a developer and a consultant. Outside my job, I build my own applications and work on open-source software. I value practical experience. When I consider an idea, I want to know whether it helps with a real task and whether the result will remain understandable to the people who maintain it.
