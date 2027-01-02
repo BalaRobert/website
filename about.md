@@ -11,7 +11,7 @@ kicker: About the author
   <img src="{{ '/assets/images/robert-bala-360.jpg' | relative_url }}" alt="Robert Bala" width="360" height="360" decoding="async">
 </figure>
 
-I'm Robert Bala. I live between Kraków and the countryside in Poland, and I am interested in how to build software, how to keep it useful, and how to organize the work around it.
+I'm Robert Bala. I live between Kraków and the countryside in Poland, and I am interested in how to build software, how to keep it useful, and how to organize the work around it. Part of my life happens on a small [farm](https://www.windyfarm.pl) in the hills, where I handle an axe and a scythe as naturally as a laptop and a dataset. That is where my interest in energy self-sufficiency and a common-sense approach to ecology comes from: solutions that work in practice, cost what they should, and can be repaired by the people who depend on them. I am not afraid of hard work, or of life away from the screen.
 
 Most technical problems become more interesting at the boundaries between layers. Application code, integration flows, data platforms, and the underlying infrastructure shape one another every day. Architecture has little value on paper if the resulting system is painful to provision, fragile to deploy, or hard to understand for the people who have to operate it years later. In practice, this means working with Azure and Databricks environments, Kubernetes clusters, Terraform and Infrastructure as Code, as well as the DevOps and GitOps practices involved in deploying and operating these systems.
 
